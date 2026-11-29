@@ -1,0 +1,2 @@
+# Drop MP4 (H.264) rollout videos into this folder using the filenames listed in ../README.md.
+# They will be detected and played automatically by index.html without modifying HTML code.
