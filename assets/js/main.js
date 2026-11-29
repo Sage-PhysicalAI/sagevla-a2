@@ -219,12 +219,150 @@ document.addEventListener("DOMContentLoaded", () => {
   initHeroShowcase();
   initArchitectureBlueprint();
   initDynamicsInstrument();
+  initEefAlignmentBoard();
   initSegmentScrubber();
   initRolloutExplorer();
   initZeroShotFilter();
   initSimulationTabs();
   initZoomAndCopy();
 });
+
+const EEF_AXES_GEOM = {
+  F: { x2: 180, y2: 140, lx: 186, ly: 145, anchor: "start", tag: "Fwd" },
+  L: { x2: 178, y2: 89, lx: 184, ly: 87, anchor: "start", tag: "Left" },
+  U: { x2: 130, y2: 62, lx: 130, ly: 52, anchor: "middle", tag: "Up" },
+  D: { x2: 130, y2: 164, lx: 142, ly: 168, anchor: "start", tag: "Down" },
+};
+
+const EEF_SOURCES = {
+  hifi: {
+    name: "Source: HiFi-UMI",
+    rot: "6D",
+    axes: ["F", "L", "U"],
+    foot: "Gripper: \u2191 Open \u00b7 Order: [right, left]",
+    opRot: "6D \u2192 Relative 6D",
+    opAxes: "(F, L, U) aligned \u2713",
+    opMisc: "Swap [R, L] \u2192 [L, R]",
+    vecNote: "20-D active \u00b7 12-D padded",
+    bimanual: true,
+  },
+  hy: {
+    name: "Source: Hy-UMI",
+    rot: "Quat.",
+    axes: ["L", "U", "F"],
+    foot: "Gripper: \u2191 Close (inverted) \u00b7 [left, right]",
+    opRot: "Quat. \u2192 Relative 6D",
+    opAxes: "(L, U, F) \u2192 (F, L, U)",
+    opMisc: "Invert g \u00b7 Keep [L, R]",
+    vecNote: "20-D active \u00b7 12-D padded",
+    bimanual: true,
+  },
+  fast: {
+    name: "Source: FastUMI",
+    rot: "Quat.",
+    axes: ["F", "L", "U"],
+    foot: "Gripper: \u2191 Open \u00b7 Single / [left, right]",
+    opRot: "Quat. \u2192 Relative 6D",
+    opAxes: "(F, L, U) aligned \u2713",
+    opMisc: "Keep g \u00b7 Pad unused slots",
+    vecNote: "10/20-D active \u00b7 padded",
+    bimanual: true,
+  },
+  droid: {
+    name: "Source: DROID",
+    rot: "Euler",
+    axes: ["D", "L", "F"],
+    foot: "Gripper: \u2191 Close (inverted) \u00b7 Single-arm",
+    opRot: "Euler \u2192 Relative 6D",
+    opAxes: "(D, L, F) \u2192 (F, L, U)",
+    opMisc: "Invert g \u00b7 Pad Right Arm",
+    vecNote: "10-D active \u00b7 22-D padded",
+    bimanual: false,
+  },
+};
+
+function initEefAlignmentBoard() {
+  const rows = document.querySelectorAll("[data-eef-src]");
+  if (!rows.length) return;
+
+  const srcName = document.getElementById("eef-src-name");
+  const srcRot = document.getElementById("eef-src-rot");
+  const srcFoot = document.getElementById("eef-src-foot");
+  const sxLine = document.getElementById("eef-sx-line");
+  const syLine = document.getElementById("eef-sy-line");
+  const szLine = document.getElementById("eef-sz-line");
+  const sxLbl = document.getElementById("eef-sx-lbl");
+  const syLbl = document.getElementById("eef-sy-lbl");
+  const szLbl = document.getElementById("eef-sz-lbl");
+  const opRot = document.getElementById("eef-op-rot");
+  const opAxes = document.getElementById("eef-op-axes");
+  const opMisc = document.getElementById("eef-op-misc");
+  const vecNote = document.getElementById("eef-vec-note");
+  const slotRight = document.getElementById("eef-slot-right");
+  const slotRightBg = document.getElementById("eef-slot-right-bg");
+  const slotRightTitle = document.getElementById("eef-slot-right-title");
+
+  const setAxis = (lineEl, lblEl, prefix, dirKey) => {
+    const g = EEF_AXES_GEOM[dirKey];
+    if (!g || !lineEl || !lblEl) return;
+    lineEl.setAttribute("x2", String(g.x2));
+    lineEl.setAttribute("y2", String(g.y2));
+    lblEl.setAttribute("x", String(g.lx));
+    lblEl.setAttribute("y", String(g.ly));
+    lblEl.setAttribute("text-anchor", g.anchor);
+    lblEl.textContent = `${prefix}:${g.tag}`;
+  };
+
+  const applySource = (key) => {
+    const s = EEF_SOURCES[key];
+    if (!s) return;
+    rows.forEach((r) => r.classList.toggle("is-selected", r.getAttribute("data-eef-src") === key));
+    if (srcName) srcName.textContent = s.name;
+    if (srcRot) srcRot.textContent = s.rot;
+    if (srcFoot) srcFoot.textContent = s.foot;
+
+    setAxis(sxLine, sxLbl, "x", s.axes[0]);
+    setAxis(syLine, syLbl, "y", s.axes[1]);
+    setAxis(szLine, szLbl, "z", s.axes[2]);
+
+    if (opRot) opRot.textContent = s.opRot;
+    if (opAxes) opAxes.textContent = s.opAxes;
+    if (opMisc) opMisc.textContent = s.opMisc;
+    if (vecNote) vecNote.textContent = s.vecNote;
+
+    if (slotRight && slotRightBg && slotRightTitle) {
+      if (s.bimanual) {
+        slotRight.setAttribute("opacity", "1");
+        slotRightBg.setAttribute("fill", "#e8f2ec");
+        slotRightBg.setAttribute("stroke", "#46755d");
+        slotRightBg.removeAttribute("stroke-dasharray");
+        slotRightTitle.textContent = "Right Arm \u00b7 10-D";
+        slotRightTitle.setAttribute("fill", "#1f4733");
+      } else {
+        slotRight.setAttribute("opacity", "0.42");
+        slotRightBg.setAttribute("fill", "#f1efe9");
+        slotRightBg.setAttribute("stroke", "#9e988c");
+        slotRightBg.setAttribute("stroke-dasharray", "3 2");
+        slotRightTitle.textContent = "Right Arm \u00b7 0-Pad";
+        slotRightTitle.setAttribute("fill", "#5e5a52");
+      }
+    }
+  };
+
+  rows.forEach((r) => {
+    const key = r.getAttribute("data-eef-src");
+    r.addEventListener("click", () => applySource(key));
+    r.addEventListener("mouseenter", () => applySource(key));
+    r.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        applySource(key);
+      }
+    });
+  });
+
+  applySource("droid");
+}
 
 function initDraftSwitch() {
   const bar = document.getElementById("draft-bar");
@@ -249,7 +387,9 @@ function initRailScrollSpy() {
   const fill = document.getElementById("rail-fill");
   const pctEl = document.getElementById("rail-pct");
   const links = Array.from(document.querySelectorAll(".rail-link[href^='#']"));
+  const sublinks = Array.from(document.querySelectorAll(".rail-sublink[href^='#']"));
   const secs = links.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+  const subsecs = sublinks.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
 
   const onScroll = () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -258,16 +398,23 @@ function initRailScrollSpy() {
     if (pctEl) pctEl.textContent = `${pct}%`;
 
     if (secs.length) {
-      let activeId = secs[0].id;
+      let activeSec = secs[0];
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28) {
-        activeId = secs[secs.length - 1].id;
+        activeSec = secs[secs.length - 1];
       } else {
-        const y = window.scrollY + 160;
         for (const s of secs) {
-          if (s.offsetTop <= y) activeId = s.id;
+          if (s.getBoundingClientRect().top <= 165) activeSec = s;
         }
       }
-      links.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === `#${activeId}`));
+      links.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === `#${activeSec.id}`));
+
+      let activeSubId = "";
+      for (const sub of subsecs) {
+        if (activeSec.contains(sub) && sub.getBoundingClientRect().top <= 180) {
+          activeSubId = sub.id;
+        }
+      }
+      sublinks.forEach((sl) => sl.classList.toggle("is-active", sl.getAttribute("href") === `#${activeSubId}`));
     }
   };
   window.addEventListener("scroll", onScroll, { passive: true });

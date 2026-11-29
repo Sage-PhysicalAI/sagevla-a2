@@ -8,11 +8,12 @@
    ========================================================================== */
 
 :root {
-  /* Architectural Paper & Surfaces */
-  --paper: #f6f5f1;
-  --surface: #ffffff;
-  --surface-subtle: #efede7;
-  --surface-tint: #faf9f6;
+  /* Warm Sunlit Ivory & Architectural Surfaces */
+  --desk: #efeae0;
+  --paper: #f7f4ec;
+  --surface: #fffefb;
+  --surface-subtle: #f0ece2;
+  --surface-tint: #fbf9f3;
 
   /* Ink Hierarchy */
   --ink: #151513;
@@ -41,17 +42,19 @@
   --tone-plum-soft: #f3e9ec;
   --tone-grey: #c5c4be;
 
-  /* Typography */
+  /* 4-Role Editorial Typography System */
   --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --font-serif: "Newsreader", "Charter", "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --font-serif: "Newsreader", "Charter", Georgia, serif;
+  --font-body: "Literata", "Charter", "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --font-palatino: "Palatino", "Palatino Linotype", "Book Antiqua", "URW Palladio L", "P052", Georgia, serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Layout Measures */
-  --shell-max: 1240px;
+  --shell-max: 1296px;
   --rail-w: 204px;
   --main-w: 910px;
-  --prose-w: 710px;
+  --prose-w: 736px;
 }
 
 *,
@@ -66,18 +69,33 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--paper);
+  background-color: var(--desk);
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--desk);
+  background-image: radial-gradient(rgba(31, 75, 110, 0.11) 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15.8px;
   line-height: 1.72;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Whisper-Light Matte Finish (Zero Vintage Yellowing) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.015;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
 }
 
 img {
@@ -104,13 +122,31 @@ a:hover {
    ========================================================================== */
 
 .monograph-shell {
+  position: relative;
   width: min(var(--shell-max), 100%);
   margin: 0 auto;
-  padding: 36px 36px 120px;
+  padding: 40px 44px 116px;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(960px 460px at 60% 0%, rgba(255, 252, 244, 0.72) 0%, transparent 100%);
+  border-left: 1px solid rgba(21, 21, 19, 0.085);
+  border-right: 1px solid rgba(21, 21, 19, 0.085);
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, var(--main-w));
-  column-gap: clamp(44px, 5vw, 84px);
+  column-gap: 72px;
   align-items: start;
+}
+
+/* Full-Bleed Modern Structural Column Rail */
+.monograph-shell::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(44px + var(--rail-w) + 36px);
+  width: 1px;
+  background: rgba(21, 21, 19, 0.08);
+  pointer-events: none;
 }
 
 /* Sticky Left Architectural Index Rail */
@@ -127,7 +163,7 @@ a:hover {
   padding: 10px 0;
   margin-bottom: 16px;
   border-top: 1.5px solid var(--ink);
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .rail-brand__name {
@@ -157,29 +193,32 @@ a:hover {
   list-style: none;
   margin: 0;
   padding: 0;
+  border-left: 1px solid var(--rule);
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 
 .rail-link {
   display: grid;
-  grid-template-columns: 26px 1fr;
+  grid-template-columns: 24px 1fr;
   align-items: baseline;
-  padding: 5px 0;
-  font-size: 13px;
+  padding: 4.5px 0 4.5px 11px;
+  margin-left: -1px;
+  font-family: var(--font-palatino);
+  font-size: 13.6px;
   line-height: 1.35;
-  color: var(--ink-muted);
+  color: #3e3b36;
   text-decoration: none;
   border-left: 2px solid transparent;
-  padding-left: 10px;
-  margin-left: -12px;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .rail-link__num {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--ink-faint);
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 12.2px;
+  color: #6e6a61;
+  transition: color 0.15s ease;
 }
 
 .rail-link:hover {
@@ -187,15 +226,51 @@ a:hover {
   text-decoration: none;
 }
 
+.rail-link:hover .rail-link__num {
+  color: #3e3b36;
+}
+
 .rail-link.is-active {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   border-left-color: var(--accent);
 }
 
 .rail-link.is-active .rail-link__num {
   color: var(--accent);
   font-weight: 600;
+}
+
+.rail-subnav {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.rail-sublink {
+  display: block;
+  padding: 2.5px 0 2.5px 35px;
+  margin-left: -1px;
+  font-family: var(--font-palatino);
+  font-size: 12.2px;
+  line-height: 1.35;
+  color: #59554d;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.rail-sublink:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.rail-sublink.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  border-left-color: var(--accent);
 }
 
 .rail-progress-wrap {
@@ -241,6 +316,7 @@ a:hover {
 }
 
 .hero-masthead {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -250,7 +326,18 @@ a:hover {
   padding: 9px 0;
   margin-bottom: 26px;
   border-top: 1.5px solid var(--ink);
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-masthead::before {
+  content: "";
+  position: absolute;
+  top: -5.5px;
+  left: -40px;
+  width: 9px;
+  height: 9px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%231f4b6e' stroke-opacity='0.55' stroke-width='1'/%3E%3C/svg%3E");
+  pointer-events: none;
 }
 
 .masthead-logo {
@@ -318,13 +405,15 @@ a:hover {
 }
 
 .doc-deck {
-  font-family: var(--font-sans);
-  font-size: 16px;
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+  font-size: 17.6px;
   font-weight: 400;
   line-height: 1.6;
-  color: #484640;
-  margin: 0 0 16px;
-  max-width: 830px;
+  letter-spacing: -0.008em;
+  color: #2f2d28;
+  margin: 0 0 18px;
+  max-width: 820px;
 }
 
 .doc-authors {
@@ -833,7 +922,10 @@ a:hover {
 
 .lmetric__num {
   font-family: var(--font-serif);
-  font-size: 27px;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 64;
+  font-variant-numeric: lining-nums;
+  font-size: 28px;
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -842,72 +934,146 @@ a:hover {
 }
 
 .lmetric__label {
-  font-size: 12.2px;
-  line-height: 1.45;
-  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+  font-size: 13.5px;
+  line-height: 1.46;
+  color: #57534b;
 }
 
 /* ==========================================================================
    3. Left-Aligned Editorial Sections, Prose & Architectural Ledgers
    ========================================================================== */
 
-.m-section {
-  position: relative;
-  padding-top: 56px;
-  margin-top: 56px;
-  border-top: 1px solid var(--rule-strong);
+/* Modern Crisp 6px Architectural Radius Across Document Cards */
+.ledger-metrics,
+.paradigm-board,
+.platform-card,
+.quad-wall-card,
+.instrument,
+.arch-clean,
+.eef-board,
+.ft-card,
+.bib-frame {
+  border-radius: 6px;
+  overflow: hidden;
 }
 
+.m-figure__frame,
+.m-table-wrap {
+  border-radius: 6px;
+}
+
+.m-section {
+  position: relative;
+  padding-top: 48px;
+  margin-top: 72px;
+  scroll-margin-top: 24px;
+}
+
+/* Horizontal Section Rule Extending Into the Structural Column Rail */
 .m-section::before {
   content: "";
   position: absolute;
-  top: -1.5px;
-  left: 0;
-  width: 36px;
-  height: 2px;
-  background: var(--accent);
+  top: 0;
+  left: -36px;
+  right: 0;
+  height: 1px;
+  background: rgba(21, 21, 19, 0.085);
+  pointer-events: none;
 }
 
-.sec-num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 8px;
+/* Precision Architectural Crosshair Node at Rail Intersection */
+.m-section::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -40px;
+  width: 9px;
+  height: 9px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%231f4b6e' stroke-opacity='0.48' stroke-width='1'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 22px;
+}
+
+.sec-idx {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 64;
+  font-variant-numeric: lining-nums proportional-nums;
+  font-size: clamp(30px, 3.5vw, 37px);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  color: #9e988c;
+  user-select: none;
 }
 
 .sec-heading {
   font-family: var(--font-serif);
-  font-size: clamp(25px, 3vw, 32px);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 64;
+  font-size: clamp(30px, 3.5vw, 37px);
   font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.018em;
-  margin: 0 0 18px;
-  color: var(--ink);
-  max-width: var(--prose-w);
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  margin: 0;
+  color: #141412;
 }
 
 .sub-heading {
-  font-family: var(--font-serif);
-  font-size: 21px;
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+  font-size: clamp(21.5px, 2.35vw, 24.5px);
+  font-weight: 600;
   line-height: 1.28;
-  margin: 38px 0 12px;
-  color: var(--ink);
-  max-width: var(--prose-w);
+  letter-spacing: -0.016em;
+  margin: 48px 0 14px;
+  color: #141311;
+  scroll-margin-top: 28px;
 }
 
 .prose {
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+  font-size: 16.5px;
+  line-height: 1.76;
+  letter-spacing: -0.006em;
   max-width: var(--prose-w);
-  margin: 0 0 18px;
-  color: var(--ink-body);
+  margin: 0 0 19px;
+  color: #2b2925;
+}
+
+.prose--dropcap {
+  line-height: 1.7;
+}
+
+.prose--dropcap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 72, "wght" 330;
+  font-size: 48px;
+  font-weight: 330;
+  line-height: 0.82;
+  margin: 5px 6px 0 -1px;
+  color: #46423b;
 }
 
 .prose strong {
-  color: var(--ink);
+  color: #12110f;
   font-weight: 600;
+}
+
+.prose em {
+  font-style: italic;
+  color: #1c3950;
 }
 
 /* Visual & Editorial Paradigm Comparison Board (Section 01) */
@@ -1024,17 +1190,19 @@ a:hover {
 .paradigm-row__prior {
   padding: 13px 18px;
   border-right: 1px solid var(--rule);
-  font-size: 13.5px;
-  line-height: 1.52;
-  color: var(--ink-muted);
-  background: #ffffff;
+  font-family: var(--font-body);
+  font-size: 14.4px;
+  line-height: 1.54;
+  color: #5e5a52;
+  background: var(--surface);
   display: flex;
   align-items: center;
 }
 
 .paradigm-row__ours {
   padding: 13px 18px;
-  font-size: 13.5px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
   line-height: 1.56;
   color: var(--ink);
   background: #fdfbf6;
@@ -1042,9 +1210,10 @@ a:hover {
 
 .p-chip {
   display: inline-block;
+  font-family: var(--font-sans);
   padding: 1px 7px;
   border-radius: 3px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.45;
   border: 1px solid transparent;
@@ -1116,16 +1285,21 @@ a:hover {
 }
 
 .m-caption {
-  margin-top: 10px;
-  font-size: 13.5px;
-  line-height: 1.58;
-  color: var(--ink-muted);
-  max-width: 820px;
+  margin-top: 11px;
+  font-family: var(--font-body);
+  font-optical-sizing: auto;
+  font-size: 14.8px;
+  line-height: 1.6;
+  color: #4f4b43;
+  max-width: 840px;
 }
 
 .m-caption strong {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: -0.005em;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ==========================================================================
@@ -1287,8 +1461,24 @@ a:hover {
 }
 
 .dyn-readout__summary {
-  max-width: 610px;
-  color: var(--ink-body);
+  max-width: 620px;
+  font-family: var(--font-body);
+  font-size: 15.2px;
+  line-height: 1.56;
+  color: #2e2c27;
+}
+
+.sim-lead {
+  font-family: var(--font-body);
+  font-size: 15.2px;
+  line-height: 1.6;
+  color: #2b2925;
+  margin: 0 0 14px;
+}
+
+.sim-lead strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .dyn-readout__summary strong {
@@ -1703,10 +1893,131 @@ a:hover {
 }
 
 .platform-card__desc {
-  font-size: 12.4px;
+  font-family: var(--font-body);
+  font-size: 13.6px;
   line-height: 1.48;
-  color: var(--ink-muted);
+  color: #545049;
   margin: 2px 0 0;
+}
+
+/* Canonical 32-D End-Effector Alignment Board (Table 2 Hybrid) */
+.eef-board {
+  margin: 22px 0 30px;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+}
+
+.eef-board__visual {
+  padding: 16px 16px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--rule);
+}
+
+.eef-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+#eef-slot-right {
+  transition: opacity 0.22s ease;
+}
+
+.eef-matrix-wrap {
+  overflow-x: auto;
+  padding: 10px 16px 6px;
+  background: var(--surface);
+}
+
+.eef-table th,
+.eef-table td {
+  padding: 8px 8px;
+}
+
+.eef-table .eef-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.eef-table .eef-row:hover td {
+  background: #f6f8fa;
+}
+
+.eef-table .eef-row.is-selected td {
+  background: #eff4f8;
+}
+
+.eef-table .eef-row.is-selected td:first-child {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.eef-src-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 1px;
+  border: 1.5px solid #b5afa4;
+  background: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.eef-row.is-selected .eef-src-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.12);
+}
+
+.eef-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.2px;
+  line-height: 1.4;
+  border: 1px solid transparent;
+}
+
+.eef-pill--ok {
+  background: #f1f5f0;
+  border-color: #d2ded0;
+  color: #35503a;
+}
+
+.eef-pill--warn {
+  background: #f9f0df;
+  border-color: #e3cfa8;
+  color: #704e1c;
+}
+
+.eef-pill--flip {
+  background: #fbe9ec;
+  border-color: #e5c1c7;
+  color: #7d323d;
+}
+
+.eef-pill--muted {
+  background: #f3f1ec;
+  border-color: #ddd8cd;
+  color: #5a564e;
+}
+
+.eef-pill--canon {
+  background: #e7f0f7;
+  border-color: #b7ccde;
+  color: #1a405e;
+  font-weight: 600;
+}
+
+.eef-board__cap {
+  margin: 0;
+  padding: 8px 16px 13px;
+  border-top: 1px solid rgba(21, 21, 19, 0.06);
+  background: var(--surface-tint);
+  max-width: none;
 }
 
 /* Interactive Zero-Shot Grouped Column Chart */
@@ -1835,8 +2146,15 @@ a:hover {
 }
 
 .m-table td:first-child {
+  font-family: var(--font-body);
+  font-size: 14px;
   color: var(--ink);
   font-weight: 500;
+}
+
+.eef-table td:first-child {
+  font-family: var(--font-sans);
+  font-size: 13.2px;
 }
 
 /* Highlighting when InternVLA-A2 is a Row */
@@ -2274,9 +2592,17 @@ body.release-preview .draft-only {
   .monograph-shell {
     grid-template-columns: minmax(0, 1fr);
     padding: 32px 22px 84px;
+    border-left: none;
+    border-right: none;
   }
+  .monograph-shell::after,
+  .hero-masthead::before,
+  .m-section::after,
   .index-rail {
     display: none;
+  }
+  .m-section::before {
+    left: 0;
   }
 }
 
