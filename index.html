@@ -1995,55 +1995,144 @@
           </figcaption>
         </figure>
 
-        <!-- Interactive 5-Segment Trajectory Inspector -->
-        <div class="instrument">
-          <div class="instrument__bar">
-            <span class="instrument__title">
-              Grounded Episode Example &middot; "Make a beef sandwich"
-            </span>
-          </div>
-          <div class="instrument__body">
-            <div class="seg-strip" role="tablist" aria-label="Verified episode intervals">
-              <button type="button" class="seg-cell" data-seg-idx="0">
-                <span class="seg-cell__kicker">Step 1 &middot; Right</span>
-                <span class="seg-cell__label">Pick Bread 1</span>
+        <!-- Interactive Multi-Episode Grounded Trajectory Inspector (Real CapCap Data) -->
+        <div class="instrument ge-inspector" id="grounded-inspector">
+          <div class="instrument__bar ge-bar">
+            <div class="inline-tabs ge-ep-tabs" id="ge-ep-tabs" role="tablist" aria-label="Annotated real-world episode examples">
+              <button type="button" class="itab is-active" role="tab" aria-selected="true" data-ge-ep="beef_sandwich">
+                Beef Sandwich <span class="ge-tab-src">ARX-LIFT2</span>
               </button>
-              <button type="button" class="seg-cell" data-seg-idx="1">
-                <span class="seg-cell__kicker">Step 2 &middot; Right</span>
-                <span class="seg-cell__label">Place on Plate</span>
+              <button type="button" class="itab" role="tab" aria-selected="false" data-ge-ep="fold_tshirt">
+                Fold T-Shirt <span class="ge-tab-src">ARX-ACONE</span>
               </button>
-              <button type="button" class="seg-cell is-active" data-seg-idx="2">
-                <span class="seg-cell__kicker">Step 3 &middot; Left</span>
-                <span class="seg-cell__label">Pick Beef Patty</span>
+              <button type="button" class="itab" role="tab" aria-selected="false" data-ge-ep="hifi_pens">
+                Pack Pens <span class="ge-tab-src">HiFi-UMI</span>
               </button>
-              <button type="button" class="seg-cell" data-seg-idx="3">
-                <span class="seg-cell__kicker">Step 4 &middot; Left</span>
-                <span class="seg-cell__label">Place Beef</span>
-              </button>
-              <button type="button" class="seg-cell" data-seg-idx="4">
-                <span class="seg-cell__kicker">Step 5 &middot; Right</span>
-                <span class="seg-cell__label">Add Top Bread</span>
+              <button type="button" class="itab" role="tab" aria-selected="false" data-ge-ep="droid_drawer">
+                Kitchen Drawer <span class="ge-tab-src">DROID</span>
               </button>
             </div>
+            <div class="ge-controls" aria-label="Step navigation">
+              <button type="button" class="ge-ctrl-btn" id="ge-prev" title="Previous segment" aria-label="Previous segment">&lsaquo;</button>
+              <button type="button" class="ge-ctrl-btn ge-ctrl-btn--play" id="ge-play" title="Auto-play episode segments" aria-label="Auto-play episode segments">&#9654; Play</button>
+              <button type="button" class="ge-ctrl-btn" id="ge-next" title="Next segment" aria-label="Next segment">&rsaquo;</button>
+            </div>
+          </div>
 
-            <div class="seg-fields">
-              <div class="seg-field seg-field--mem">
-                <div class="seg-field__tag">Memory</div>
-                <p class="seg-field__val" id="sf-mem">
-                  "Place the bread slice on the blue plate with the right arm."
-                </p>
+          <div class="instrument__body ge-body">
+            <!-- Episode Metadata & Constructed Prompt -->
+            <div class="ge-meta-strip">
+              <div class="ge-prompt-wrap">
+                <span class="ge-prompt-tag">Episode Prompt &ell;</span>
+                <span class="ge-prompt-text" id="ge-prompt">"Make a beef sandwich"</span>
               </div>
-              <div class="seg-field seg-field--scn">
-                <div class="seg-field__tag">Scene Caption</div>
-                <p class="seg-field__val" id="sf-scn">
-                  "Bread rests on the blue plate; beef is on the left stand, one slice left in the rack."
-                </p>
+              <div class="ge-meta-badges">
+                <span class="ge-badge ge-badge--src" id="ge-src-badge">InternVLA-real &middot; ARX-LIFT2</span>
+                <span class="ge-badge ge-badge--dur" id="ge-dur-badge">74.9 s &middot; 2,248 f @ 30 Hz</span>
+                <span class="ge-badge ge-badge--ok" title="Passed deterministic schema, coverage, semantic, and boundary audits">Audit &check;</span>
               </div>
-              <div class="seg-field seg-field--sub">
-                <div class="seg-field__tag">Subtask</div>
-                <p class="seg-field__val" id="sf-sub">
-                  "Pick the piece of beef from the wooden stand with the left arm."
-                </p>
+            </div>
+
+            <!-- Main Two-Column Stage: Multi-View Composite | Grounded Reasoning Targets -->
+            <div class="ge-stage">
+              <div class="ge-visual">
+                <div class="ge-visual__bar">
+                  <span class="ge-frame-readout" id="ge-frame-readout">Frame 570 &middot; 19.0 s</span>
+                  <div class="ge-phase-group" role="group" aria-label="Segment keyframe view">
+                    <button type="button" class="ge-phase-btn is-active" data-ge-phase="start">Start &middot; Anchor</button>
+                    <button type="button" class="ge-phase-btn" data-ge-phase="end">End &middot; Outcome</button>
+                  </div>
+                </div>
+                <div class="ge-visual__frame" id="ge-zoom-trigger" title="Click to enlarge multi-view composite">
+                  <span class="ge-zoom-hint">Click to enlarge</span>
+                  <img
+                    id="ge-img"
+                    src="assets/img/grounded/beef_sandwich/seg_2_start.jpg"
+                    alt="Synchronized multi-view composite for Make a beef sandwich, step 3"
+                  />
+                </div>
+              </div>
+
+              <div class="ge-inspect">
+                <div class="ge-seg-head">
+                  <span class="ge-step-counter" id="ge-step-counter">Step 3 / 7</span>
+                  <span class="ge-interval-mono" id="ge-interval">[570, 1073) &middot; 19.0&ndash;35.8 s</span>
+                  <div class="ge-seg-pills">
+                    <span class="ge-pill ge-pill--skill" id="ge-skill-pill">Pick</span>
+                    <span class="ge-pill ge-pill--arm" id="ge-arm-pill">Left Arm</span>
+                    <span class="ge-pill ge-pill--out" id="ge-out-pill">Success &check;</span>
+                  </div>
+                </div>
+
+                <div class="ge-fields">
+                  <div class="seg-field seg-field--mem">
+                    <div class="seg-field__head">
+                      <span class="seg-field__tag">Memory <em>M</em><sub>t</sub></span>
+                      <span class="ge-mem-note" id="ge-mem-note">Last completed active step</span>
+                    </div>
+                    <p class="seg-field__val" id="sf-mem">
+                      "Place the bread slice on the blue plate with the right arm"
+                    </p>
+                  </div>
+                  <div class="seg-field seg-field--scn">
+                    <div class="seg-field__head">
+                      <span class="seg-field__tag">Scene Caption <em>C</em><sub>t</sub></span>
+                      <span class="ge-mem-note">Present-tense spatial snapshot</span>
+                    </div>
+                    <p class="seg-field__val" id="sf-scn">
+                      "A bread slice lies flat on the blue plate in the center, a beef steak rests on a wooden rack to the left, one bread slice remains upright in the metal rack to the right, and both grippers are empty."
+                    </p>
+                  </div>
+                  <div class="seg-field seg-field--sub">
+                    <div class="seg-field__head">
+                      <span class="seg-field__tag">Subtask <em>S</em><sub>t</sub></span>
+                      <span class="ge-mem-note">Immediate verb-first goal</span>
+                    </div>
+                    <p class="seg-field__val" id="sf-sub">
+                      "Pick up the beef steak from the wooden rack with the left arm"
+                    </p>
+                  </div>
+                </div>
+
+                <div class="ge-action-cap">
+                  <span class="ge-action-cap__lbl">Verified Execution Summary</span>
+                  <p class="ge-action-cap__txt" id="ge-cap">
+                    The left arm moves to the wooden rack, grasps the beef steak, and lifts it free of the rack.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Synchronized Proportional Timeline & Real Proprioceptive Gripper Trace -->
+            <div class="ge-timeline">
+              <div class="ge-timeline__head">
+                <span class="ge-timeline__title">Proportional Interval Partition &amp; Measured Gripper Trace</span>
+                <div class="ge-legend" id="ge-legend">
+                  <span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--l"></i>Left Gripper</span>
+                  <span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--r"></i>Right Gripper</span>
+                  <span class="ge-leg-item ge-leg-item--axis">&uparrow; Open / &downarrow; Close</span>
+                </div>
+              </div>
+
+              <div class="ge-seg-track" id="ge-seg-track" role="tablist" aria-label="Verified episode segments"></div>
+
+              <div class="ge-grip-wrap">
+                <svg
+                  class="ge-grip-svg"
+                  id="ge-grip-svg"
+                  viewBox="0 0 820 82"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Measured proprioceptive gripper opening trace with segment boundary anchors"
+                ></svg>
+                <div class="ge-time-axis" id="ge-time-axis"></div>
+              </div>
+
+              <div class="ge-foot-note">
+                <span id="ge-highlight-note">
+                  Alternating bimanual Pick/Place sequence with sharp dual-gripper cycles locked to every segment boundary.
+                </span>
+                <span class="ge-foot-ref" id="ge-ep-ref">Make_a_beef_sandwich &middot; ep #11</span>
               </div>
             </div>
           </div>
@@ -2687,6 +2776,7 @@
     <div class="zoom-overlay__cap" id="zoom-caption"></div>
   </div>
 
+  <script src="assets/js/grounded_episodes.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>
