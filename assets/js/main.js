@@ -245,7 +245,7 @@ const EEF_SOURCES = {
     opAxes: "(F, L, U) aligned \u2713",
     opMisc: "Swap [R, L] \u2192 [L, R]",
     vecNote: "20-D active \u00b7 12-D padded",
-    bimanual: true,
+    armMode: "dual",
   },
   hy: {
     name: "Source: Hy-UMI",
@@ -256,7 +256,7 @@ const EEF_SOURCES = {
     opAxes: "(L, U, F) \u2192 (F, L, U)",
     opMisc: "Invert g \u00b7 Keep [L, R]",
     vecNote: "20-D active \u00b7 12-D padded",
-    bimanual: true,
+    armMode: "dual",
   },
   fast: {
     name: "Source: FastUMI",
@@ -266,8 +266,8 @@ const EEF_SOURCES = {
     opRot: "Quat. \u2192 Relative 6D",
     opAxes: "(F, L, U) aligned \u2713",
     opMisc: "Keep g \u00b7 Pad unused slots",
-    vecNote: "10/20-D active \u00b7 padded",
-    bimanual: true,
+    vecNote: "10/20-D active \u00b7 22/12-D padded",
+    armMode: "mixed",
   },
   droid: {
     name: "Source: DROID",
@@ -278,7 +278,7 @@ const EEF_SOURCES = {
     opAxes: "(D, L, F) \u2192 (F, L, U)",
     opMisc: "Invert g \u00b7 Pad Right Arm",
     vecNote: "10-D active \u00b7 22-D padded",
-    bimanual: false,
+    armMode: "single",
   },
 };
 
@@ -299,6 +299,7 @@ function initEefAlignmentBoard() {
   const opAxes = document.getElementById("eef-op-axes");
   const opMisc = document.getElementById("eef-op-misc");
   const vecNote = document.getElementById("eef-vec-note");
+  const slotLeftTitle = document.getElementById("eef-slot-left-title");
   const slotRight = document.getElementById("eef-slot-right");
   const slotRightBg = document.getElementById("eef-slot-right-bg");
   const slotRightTitle = document.getElementById("eef-slot-right-title");
@@ -331,14 +332,31 @@ function initEefAlignmentBoard() {
     if (opMisc) opMisc.textContent = s.opMisc;
     if (vecNote) vecNote.textContent = s.vecNote;
 
+    if (slotLeftTitle) {
+      if (s.armMode === "dual") {
+        slotLeftTitle.textContent = "Left Arm \u00b7 10-D";
+      } else if (s.armMode === "mixed") {
+        slotLeftTitle.textContent = "Left / Single \u00b7 10-D";
+      } else {
+        slotLeftTitle.textContent = "Single Arm \u00b7 10-D";
+      }
+    }
+
     if (slotRight && slotRightBg && slotRightTitle) {
-      if (s.bimanual) {
+      if (s.armMode === "dual") {
         slotRight.setAttribute("opacity", "1");
         slotRightBg.setAttribute("fill", "#e8f2ec");
         slotRightBg.setAttribute("stroke", "#46755d");
         slotRightBg.removeAttribute("stroke-dasharray");
         slotRightTitle.textContent = "Right Arm \u00b7 10-D";
         slotRightTitle.setAttribute("fill", "#1f4733");
+      } else if (s.armMode === "mixed") {
+        slotRight.setAttribute("opacity", "0.82");
+        slotRightBg.setAttribute("fill", "#eef4f0");
+        slotRightBg.setAttribute("stroke", "#5b826d");
+        slotRightBg.setAttribute("stroke-dasharray", "4 2");
+        slotRightTitle.textContent = "Right \u00b7 10-D / 0-Pad";
+        slotRightTitle.setAttribute("fill", "#2c533e");
       } else {
         slotRight.setAttribute("opacity", "0.42");
         slotRightBg.setAttribute("fill", "#f1efe9");
