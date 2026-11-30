@@ -1995,7 +1995,7 @@
           </figcaption>
         </figure>
 
-        <!-- Interactive Multi-Episode Grounded Trajectory Inspector (Real CapCap Data) -->
+        <!-- Interactive Multi-Episode Video-Synced Grounded Trajectory Inspector (Real CapCap Data) -->
         <div class="instrument ge-inspector" id="grounded-inspector">
           <div class="instrument__bar ge-bar">
             <div class="inline-tabs ge-ep-tabs" id="ge-ep-tabs" role="tablist" aria-label="Annotated real-world episode examples">
@@ -2011,11 +2011,19 @@
               <button type="button" class="itab" role="tab" aria-selected="false" data-ge-ep="droid_drawer">
                 Kitchen Drawer <span class="ge-tab-src">DROID</span>
               </button>
+              <button type="button" class="itab" role="tab" aria-selected="false" data-ge-ep="chem_reaction">
+                Lab Reaction <span class="ge-tab-src">ARX-ACONE</span>
+              </button>
             </div>
-            <div class="ge-controls" aria-label="Step navigation">
+            <div class="ge-controls" aria-label="Video playback and segment navigation">
               <button type="button" class="ge-ctrl-btn" id="ge-prev" title="Previous segment" aria-label="Previous segment">&lsaquo;</button>
-              <button type="button" class="ge-ctrl-btn ge-ctrl-btn--play" id="ge-play" title="Auto-play episode segments" aria-label="Auto-play episode segments">&#9654; Play</button>
+              <button type="button" class="ge-ctrl-btn ge-ctrl-btn--play" id="ge-play" title="Play or pause synchronized video" aria-label="Play or pause video">&#9654; Play</button>
               <button type="button" class="ge-ctrl-btn" id="ge-next" title="Next segment" aria-label="Next segment">&rsaquo;</button>
+              <div class="ge-speed-group" role="group" aria-label="Playback speed">
+                <button type="button" class="ge-speed-btn" data-ge-speed="1">1&times;</button>
+                <button type="button" class="ge-speed-btn is-active" data-ge-speed="2">2&times;</button>
+                <button type="button" class="ge-speed-btn" data-ge-speed="4">4&times;</button>
+              </div>
             </div>
           </div>
 
@@ -2033,34 +2041,41 @@
               </div>
             </div>
 
-            <!-- Main Two-Column Stage: Multi-View Composite | Grounded Reasoning Targets -->
+            <!-- Main Two-Column Stage: Live Synced 3-View Video | Live Grounded Reasoning Targets -->
             <div class="ge-stage">
               <div class="ge-visual">
                 <div class="ge-visual__bar">
-                  <span class="ge-frame-readout" id="ge-frame-readout">Frame 570 &middot; 19.0 s</span>
-                  <div class="ge-phase-group" role="group" aria-label="Segment keyframe view">
-                    <button type="button" class="ge-phase-btn is-active" data-ge-phase="start">Start &middot; Anchor</button>
-                    <button type="button" class="ge-phase-btn" data-ge-phase="end">End &middot; Outcome</button>
-                  </div>
+                  <span class="ge-live-readout">
+                    <i class="ge-live-dot" id="ge-live-dot"></i>
+                    <span class="ge-frame-readout" id="ge-frame-readout">Frame 0 &middot; 0.0 / 74.9 s</span>
+                  </span>
+                  <span class="ge-sync-tag" id="ge-sync-tag">3-View Sync &middot; 2&times;</span>
                 </div>
-                <div class="ge-visual__frame" id="ge-zoom-trigger" title="Click to enlarge multi-view composite">
-                  <span class="ge-zoom-hint">Click to enlarge</span>
-                  <img
-                    id="ge-img"
-                    src="assets/img/grounded/beef_sandwich/seg_2_start.jpg"
-                    alt="Synchronized multi-view composite for Make a beef sandwich, step 3"
-                  />
+                <div class="ge-visual__frame ge-visual__frame--video" id="ge-video-wrap">
+                  <video
+                    id="ge-video"
+                    class="ge-video"
+                    playsinline
+                    muted
+                    loop
+                    preload="metadata"
+                    poster="assets/img/grounded/beef_sandwich_poster.jpg"
+                    src="assets/videos/grounded/beef_sandwich.mp4"
+                  ></video>
+                  <button type="button" class="ge-play-overlay" id="ge-play-overlay" aria-label="Play video">
+                    <span class="ge-play-overlay__icon">&#9654;</span>
+                  </button>
                 </div>
               </div>
 
-              <div class="ge-inspect">
+              <div class="ge-inspect" id="ge-inspect">
                 <div class="ge-seg-head">
-                  <span class="ge-step-counter" id="ge-step-counter">Step 3 / 7</span>
-                  <span class="ge-interval-mono" id="ge-interval">[570, 1073) &middot; 19.0&ndash;35.8 s</span>
+                  <span class="ge-step-counter" id="ge-step-counter">Step 1 / 7</span>
+                  <span class="ge-interval-mono" id="ge-interval">[0, 420) &middot; 0.0&ndash;14.0 s</span>
                   <div class="ge-seg-pills">
-                    <span class="ge-pill ge-pill--skill" id="ge-skill-pill">Pick</span>
-                    <span class="ge-pill ge-pill--arm" id="ge-arm-pill">Left Arm</span>
-                    <span class="ge-pill ge-pill--out" id="ge-out-pill">Success &check;</span>
+                    <span class="ge-pill ge-pill--skill" id="ge-skill-pill">Skill: Pick</span>
+                    <span class="ge-pill ge-pill--arm" id="ge-arm-pill">Right Arm</span>
+                    <span class="ge-pill ge-pill--out" id="ge-out-pill">Outcome: Success &check;</span>
                   </div>
                 </div>
 
@@ -2070,8 +2085,8 @@
                       <span class="seg-field__tag">Memory <em>M</em><sub>t</sub></span>
                       <span class="ge-mem-note" id="ge-mem-note">Last completed active step</span>
                     </div>
-                    <p class="seg-field__val" id="sf-mem">
-                      "Place the bread slice on the blue plate with the right arm"
+                    <p class="seg-field__val is-empty" id="sf-mem">
+                      Empty &mdash; no active manipulation step completed yet.
                     </p>
                   </div>
                   <div class="seg-field seg-field--scn">
@@ -2080,7 +2095,7 @@
                       <span class="ge-mem-note">Present-tense spatial snapshot</span>
                     </div>
                     <p class="seg-field__val" id="sf-scn">
-                      "A bread slice lies flat on the blue plate in the center, a beef steak rests on a wooden rack to the left, one bread slice remains upright in the metal rack to the right, and both grippers are empty."
+                      "A blue plate sits empty on a grid table, a beef steak rests on a wooden rack to the left, and a metal rack holds two upright bread slices to the right; both grippers are empty."
                     </p>
                   </div>
                   <div class="seg-field seg-field--sub">
@@ -2089,7 +2104,7 @@
                       <span class="ge-mem-note">Immediate verb-first goal</span>
                     </div>
                     <p class="seg-field__val" id="sf-sub">
-                      "Pick up the beef steak from the wooden rack with the left arm"
+                      "Pick up a bread slice from the rack with the right arm"
                     </p>
                   </div>
                 </div>
@@ -2097,7 +2112,7 @@
                 <div class="ge-action-cap">
                   <span class="ge-action-cap__lbl">Verified Execution Summary</span>
                   <p class="ge-action-cap__txt" id="ge-cap">
-                    The left arm moves to the wooden rack, grasps the beef steak, and lifts it free of the rack.
+                    The right arm moves to the bread rack, grasps an upright bread slice, and lifts it free of the rack.
                   </p>
                 </div>
               </div>
@@ -2106,7 +2121,7 @@
             <!-- Synchronized Proportional Timeline & Real Proprioceptive Gripper Trace -->
             <div class="ge-timeline">
               <div class="ge-timeline__head">
-                <span class="ge-timeline__title">Proportional Interval Partition &amp; Measured Gripper Trace</span>
+                <span class="ge-timeline__title">Live Synced Segment Partition &amp; Measured Gripper Trace <span class="ge-scrub-hint">(click or drag to scrub)</span></span>
                 <div class="ge-legend" id="ge-legend">
                   <span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--l"></i>Left Gripper</span>
                   <span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--r"></i>Right Gripper</span>
@@ -2122,8 +2137,8 @@
                   id="ge-grip-svg"
                   viewBox="0 0 820 82"
                   preserveAspectRatio="none"
-                  role="img"
-                  aria-label="Measured proprioceptive gripper opening trace with segment boundary anchors"
+                  role="slider"
+                  aria-label="Scrub video along measured proprioceptive gripper opening trace"
                 ></svg>
                 <div class="ge-time-axis" id="ge-time-axis"></div>
               </div>

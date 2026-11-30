@@ -569,19 +569,23 @@ function initDynamicsInstrument() {
 function initSegmentScrubber() {
   const episodes = window.GROUNDED_EPISODES;
   const root = document.getElementById("grounded-inspector");
-  if (!root || !Array.isArray(episodes) || !episodes.length) return;
+  const video = document.getElementById("ge-video");
+  if (!root || !video || !Array.isArray(episodes) || !episodes.length) return;
 
   const epTabs = Array.from(root.querySelectorAll("[data-ge-ep]"));
+  const speedBtns = Array.from(root.querySelectorAll("[data-ge-speed]"));
   const prevBtn = document.getElementById("ge-prev");
   const nextBtn = document.getElementById("ge-next");
   const playBtn = document.getElementById("ge-play");
+  const playOverlay = document.getElementById("ge-play-overlay");
+  const videoWrap = document.getElementById("ge-video-wrap");
+  const liveDot = document.getElementById("ge-live-dot");
+  const syncTag = document.getElementById("ge-sync-tag");
   const promptEl = document.getElementById("ge-prompt");
   const srcBadge = document.getElementById("ge-src-badge");
   const durBadge = document.getElementById("ge-dur-badge");
   const frameReadout = document.getElementById("ge-frame-readout");
-  const phaseBtns = Array.from(root.querySelectorAll("[data-ge-phase]"));
-  const zoomTrigger = document.getElementById("ge-zoom-trigger");
-  const imgEl = document.getElementById("ge-img");
+  const inspectEl = document.getElementById("ge-inspect");
   const stepCounter = document.getElementById("ge-step-counter");
   const intervalEl = document.getElementById("ge-interval");
   const skillPill = document.getElementById("ge-skill-pill");
@@ -605,10 +609,16 @@ function initSegmentScrubber() {
   const PAD_Y_BOT = 71;
 
   let currentEp = episodes[0];
-  let currentSegIdx = currentEp.defaultSeg || 0;
-  let currentPhase = "start";
-  let playTimer = null;
-  const preloadedEps = new Set();
+  let currentSegIdx = 0;
+  let currentSpeed = currentEp.defaultSpeed || 1;
+  let userPaused = false;
+  let isScrubbing = false;
+  let rafId = null;
+
+  // Dynamic SVG element refs (updated at 60fps without rebuilding the SVG DOM)
+  let svgActiveBand = null;
+  let svgPlayLine = null;
+  let svgPlayDot = null;
 
   const armShort = (arm) => {
     if (arm === "Left Arm") return "L";
@@ -618,44 +628,40 @@ function initSegmentScrubber() {
     return "";
   };
 
-  const preloadEpisode = (ep) => {
-    if (preloadedEps.has(ep.id)) return;
-    preloadedEps.add(ep.id);
-    ep.segments.forEach((s) => {
-      [s.imgStart, s.imgEnd].forEach((src) => {
-        const im = new Image();
-        im.src = src;
-      });
+  const applyPlaybackRate = () => {
+    const base = currentEp.baseSpeed || 1;
+    const rate = Math.max(0.25, Math.min(8, currentSpeed / base));
+    video.playbackRate = rate;
+    speedBtns.forEach((b) => {
+      b.classList.toggle("is-active", Number(b.getAttribute("data-ge-speed")) === currentSpeed);
     });
+    if (syncTag) syncTag.textContent = `3-View Sync \u00b7 ${currentSpeed}\u00d7`;
   };
 
-  const stopPlay = () => {
-    if (playTimer !== null) {
-      clearInterval(playTimer);
-      playTimer = null;
-    }
+  const syncPlayUi = (playing) => {
+    if (videoWrap) videoWrap.classList.toggle("is-playing", playing);
+    if (liveDot) liveDot.classList.toggle("is-playing", playing);
     if (playBtn) {
-      playBtn.classList.remove("is-playing");
-      playBtn.innerHTML = "&#9654; Play";
+      playBtn.classList.toggle("is-playing", playing);
+      playBtn.innerHTML = playing ? "&#10074;&#10074; Pause" : "&#9654; Play";
     }
   };
 
-  const startPlay = () => {
-    stopPlay();
-    if (playBtn) {
-      playBtn.classList.add("is-playing");
-      playBtn.innerHTML = "&#10074;&#10074; Pause";
-    }
-    playTimer = setInterval(() => {
-      if (currentPhase === "start") {
-        currentPhase = "end";
-        renderSegment();
-      } else {
-        currentPhase = "start";
-        currentSegIdx = (currentSegIdx + 1) % currentEp.segments.length;
-        renderSegment();
-      }
-    }, 1700);
+  const getVideoDuration = () => {
+    if (Number.isFinite(video.duration) && video.duration > 0) return video.duration;
+    return currentEp.videoDurationSec || currentEp.durationSec || 1;
+  };
+
+  const frameFromVideoTime = (tSec) => {
+    const dur = getVideoDuration();
+    const frac = Math.max(0, Math.min(0.999999, tSec / Math.max(0.01, dur)));
+    return Math.min(currentEp.totalFrames - 1, Math.floor(frac * currentEp.totalFrames));
+  };
+
+  const videoTimeFromFrame = (frame) => {
+    const dur = getVideoDuration();
+    const frac = Math.max(0, Math.min(0.999, frame / Math.max(1, currentEp.totalFrames)));
+    return frac * dur;
   };
 
   const buildPolylinePoints = (values) => {
@@ -679,36 +685,25 @@ function initSegmentScrubber() {
     return values[i0] * (1 - frac) + values[i1] * frac;
   };
 
-  const renderGripperSvg = () => {
+  const buildGripperSvgBase = () => {
     if (!gripSvg) return;
     const ep = currentEp;
-    const seg = ep.segments[currentSegIdx];
     const T = Math.max(1, ep.totalFrames);
     const xOf = (f) => (f / T) * SVG_W;
     const yOf = (v) => PAD_Y_BOT - Math.max(0, Math.min(1, v)) * (PAD_Y_BOT - PAD_Y_TOP);
 
-    const xStart = xOf(seg.startFrame);
-    const xEnd = xOf(seg.endFrame);
-    const curFrame = currentPhase === "start" ? seg.startFrame : seg.endVisFrame;
-    const xPlay = xOf(curFrame);
-
     let svg = "";
-    // Horizontal reference guides (Open / Mid / Closed)
     svg += `<line x1="0" y1="${PAD_Y_TOP}" x2="${SVG_W}" y2="${PAD_Y_TOP}" stroke="#ece8df" stroke-width="1" />`;
     svg += `<line x1="0" y1="${(PAD_Y_TOP + PAD_Y_BOT) / 2}" x2="${SVG_W}" y2="${(PAD_Y_TOP + PAD_Y_BOT) / 2}" stroke="#f2efe8" stroke-width="1" stroke-dasharray="3 3" />`;
     svg += `<line x1="0" y1="${PAD_Y_BOT}" x2="${SVG_W}" y2="${PAD_Y_BOT}" stroke="#ece8df" stroke-width="1" />`;
+    svg += `<rect id="ge-svg-band" x="0" y="0" width="40" height="${SVG_H}" fill="rgba(31, 75, 110, 0.10)" />`;
 
-    // Active segment window band
-    svg += `<rect x="${xStart.toFixed(1)}" y="0" width="${Math.max(2, xEnd - xStart).toFixed(1)}" height="${SVG_H}" fill="rgba(31, 75, 110, 0.10)" />`;
-
-    // Boundary anchor vertical dashed lines
     ep.segments.forEach((s, i) => {
       if (i === 0) return;
       const bx = xOf(s.startFrame).toFixed(1);
       svg += `<line x1="${bx}" y1="0" x2="${bx}" y2="${SVG_H}" stroke="#b9b2a4" stroke-width="1" stroke-dasharray="2.5 2.5" />`;
     });
 
-    // Gripper curves
     const leftPts = buildPolylinePoints(ep.grippers.left);
     if (ep.grippers.bimanual && ep.grippers.right) {
       const rightPts = buildPolylinePoints(ep.grippers.right);
@@ -716,7 +711,6 @@ function initSegmentScrubber() {
     }
     svg += `<polyline fill="none" stroke="#1f4b6e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${leftPts}" />`;
 
-    // Boundary anchor dots on curves
     ep.segments.forEach((s, i) => {
       if (i === 0) return;
       const bx = xOf(s.startFrame);
@@ -728,72 +722,53 @@ function initSegmentScrubber() {
       }
     });
 
-    // Current frame playhead indicator
-    svg += `<line x1="${xPlay.toFixed(1)}" y1="2" x2="${xPlay.toFixed(1)}" y2="${SVG_H - 2}" stroke="#151513" stroke-width="1.4" opacity="0.72" />`;
-    svg += `<circle cx="${xPlay.toFixed(1)}" cy="4.5" r="3" fill="#151513" />`;
+    svg += `<line id="ge-svg-playline" x1="0" y1="2" x2="0" y2="${SVG_H - 2}" stroke="#151513" stroke-width="1.6" opacity="0.82" />`;
+    svg += `<circle id="ge-svg-playdot" cx="0" cy="4.5" r="3.2" fill="#151513" />`;
 
     gripSvg.innerHTML = svg;
+    svgActiveBand = document.getElementById("ge-svg-band");
+    svgPlayLine = document.getElementById("ge-svg-playline");
+    svgPlayDot = document.getElementById("ge-svg-playdot");
   };
 
-  const renderTrack = () => {
-    if (!segTrack) return;
-    const ep = currentEp;
-    const T = Math.max(1, ep.totalFrames);
-    segTrack.innerHTML = "";
-    ep.segments.forEach((s, idx) => {
-      const pct = ((s.endFrame - s.startFrame) / T) * 100;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const isAction = s.type === "action";
-      const widthCls = pct < 4 ? " ge-seg-btn--tiny" : pct < 7.5 ? " ge-seg-btn--narrow" : "";
-      btn.className = `ge-seg-btn ${isAction ? "ge-seg-btn--action" : "ge-seg-btn--nonactive"}${widthCls}${idx === currentSegIdx ? " is-active" : ""}`;
-      btn.style.width = `${pct.toFixed(4)}%`;
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", idx === currentSegIdx ? "true" : "false");
-      btn.title = `Step ${idx + 1}: ${s.shortLabel} [${s.startFrame}, ${s.endFrame}) — ${s.sub}`;
-      const shortArm = armShort(s.arm);
-      const topTxt = pct < 7.5 ? `${idx + 1}` : shortArm ? `${idx + 1} · ${shortArm}` : `${idx + 1}`;
-      const lblTxt = s.shortLabel === "Transition" && pct < 14 ? "Trans." : s.shortLabel;
-      btn.innerHTML = `<span class="ge-seg-btn__top">${topTxt}</span><span class="ge-seg-btn__lbl">${lblTxt}</span>`;
-      btn.addEventListener("click", () => {
-        stopPlay();
-        currentSegIdx = idx;
-        currentPhase = "start";
-        renderSegment();
-      });
-      segTrack.appendChild(btn);
-    });
+  const updatePlayheadVisual = (frame) => {
+    const T = Math.max(1, currentEp.totalFrames);
+    const xPlay = ((frame / T) * SVG_W).toFixed(1);
+    if (svgPlayLine) {
+      svgPlayLine.setAttribute("x1", xPlay);
+      svgPlayLine.setAttribute("x2", xPlay);
+    }
+    if (svgPlayDot) {
+      svgPlayDot.setAttribute("cx", xPlay);
+    }
+    if (frameReadout) {
+      const tReal = (frame / currentEp.fps).toFixed(1);
+      frameReadout.textContent = `Frame ${frame.toLocaleString()} \u00b7 ${tReal} / ${currentEp.durationSec.toFixed(1)} s`;
+    }
   };
 
-  const renderSegment = () => {
+  const renderSegmentCards = (segIdx, pulse) => {
     const ep = currentEp;
-    const seg = ep.segments[currentSegIdx];
+    const seg = ep.segments[segIdx];
     if (!seg) return;
+    currentSegIdx = segIdx;
 
-    // Update active state on track buttons
     if (segTrack) {
       Array.from(segTrack.children).forEach((el, i) => {
-        el.classList.toggle("is-active", i === currentSegIdx);
-        el.setAttribute("aria-selected", i === currentSegIdx ? "true" : "false");
+        el.classList.toggle("is-active", i === segIdx);
+        el.setAttribute("aria-selected", i === segIdx ? "true" : "false");
       });
     }
 
-    // Phase toggle & image
-    phaseBtns.forEach((b) => {
-      b.classList.toggle("is-active", b.getAttribute("data-ge-phase") === currentPhase);
-    });
-    const fno = currentPhase === "start" ? seg.startFrame : seg.endVisFrame;
-    const fsec = (fno / ep.fps).toFixed(1);
-    if (frameReadout) {
-      frameReadout.textContent = `Frame ${fno.toLocaleString()} \u00b7 ${fsec} s (${currentPhase === "start" ? "Anchor" : "Outcome"})`;
-    }
-    if (imgEl) {
-      imgEl.src = currentPhase === "start" ? seg.imgStart : seg.imgEnd;
-      imgEl.alt = `${ep.tabTitle} (${ep.sourceLabel}), Step ${currentSegIdx + 1}/${ep.segments.length}: ${seg.sub}`;
+    if (svgActiveBand) {
+      const T = Math.max(1, ep.totalFrames);
+      const xStart = (seg.startFrame / T) * SVG_W;
+      const xEnd = (seg.endFrame / T) * SVG_W;
+      svgActiveBand.setAttribute("x", xStart.toFixed(1));
+      svgActiveBand.setAttribute("width", Math.max(2, xEnd - xStart).toFixed(1));
     }
 
-    // Header & pills
-    if (stepCounter) stepCounter.textContent = `Step ${currentSegIdx + 1} / ${ep.segments.length}`;
+    if (stepCounter) stepCounter.textContent = `Step ${segIdx + 1} / ${ep.segments.length}`;
     if (intervalEl) {
       const dur = Math.max(0.1, seg.endSec - seg.startSec).toFixed(1);
       intervalEl.textContent = `[${seg.startFrame}, ${seg.endFrame}) \u00b7 ${seg.startSec.toFixed(1)}\u2013${seg.endSec.toFixed(1)} s (${dur} s)`;
@@ -803,9 +778,7 @@ function initSegmentScrubber() {
       skillPill.textContent = isAction ? `Skill: ${seg.skill || seg.shortLabel}` : seg.shortLabel;
       skillPill.className = `ge-pill ${isAction ? "ge-pill--skill" : "ge-pill--nonactive"}`;
     }
-    if (armPill) {
-      armPill.textContent = seg.arm;
-    }
+    if (armPill) armPill.textContent = seg.arm;
     if (outPill) {
       if (seg.type === "action" && seg.outcome === "success") {
         outPill.textContent = "Outcome: Success \u2713";
@@ -816,7 +789,6 @@ function initSegmentScrubber() {
       }
     }
 
-    // Reasoning fields
     if (memEl) {
       if (seg.mem) {
         memEl.textContent = `"${seg.mem}"`;
@@ -839,15 +811,91 @@ function initSegmentScrubber() {
     if (subEl) subEl.textContent = `"${seg.sub}"`;
     if (capEl) capEl.textContent = seg.cap;
 
-    renderGripperSvg();
+    if (pulse && inspectEl) {
+      inspectEl.classList.remove("is-switching");
+      void inspectEl.offsetWidth;
+      inspectEl.classList.add("is-switching");
+    }
   };
 
-  const renderEpisode = (epId) => {
+  const syncFromFrame = (frame, pulse) => {
+    updatePlayheadVisual(frame);
+    const hitIdx = currentEp.segments.findIndex((s) => frame >= s.startFrame && frame < s.endFrame);
+    const resolvedIdx = hitIdx >= 0 ? hitIdx : currentEp.segments.length - 1;
+    if (resolvedIdx !== currentSegIdx) {
+      renderSegmentCards(resolvedIdx, pulse);
+    }
+  };
+
+  const startRafLoop = () => {
+    if (rafId !== null) return;
+    const tick = () => {
+      if (!isScrubbing) {
+        syncFromFrame(frameFromVideoTime(video.currentTime), true);
+      }
+      if (!video.paused && !video.ended) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const stopRafLoop = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  const seekToFrame = (frame) => {
+    const clamped = Math.max(0, Math.min(currentEp.totalFrames - 1, frame));
+    const targetTime = videoTimeFromFrame(clamped);
+    if (video.readyState >= 1) {
+      video.currentTime = targetTime;
+    } else {
+      video.addEventListener("loadedmetadata", () => {
+        video.currentTime = videoTimeFromFrame(clamped);
+      }, { once: true });
+    }
+    syncFromFrame(clamped, false);
+  };
+
+  const renderTrack = () => {
+    if (!segTrack) return;
+    const ep = currentEp;
+    const T = Math.max(1, ep.totalFrames);
+    segTrack.innerHTML = "";
+    ep.segments.forEach((s, idx) => {
+      const pct = ((s.endFrame - s.startFrame) / T) * 100;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isAction = s.type === "action";
+      const widthCls = pct < 4 ? " ge-seg-btn--tiny" : pct < 7.5 ? " ge-seg-btn--narrow" : "";
+      btn.className = `ge-seg-btn ${isAction ? "ge-seg-btn--action" : "ge-seg-btn--nonactive"}${widthCls}${idx === currentSegIdx ? " is-active" : ""}`;
+      btn.style.width = `${pct.toFixed(4)}%`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", idx === currentSegIdx ? "true" : "false");
+      btn.title = `Step ${idx + 1}: ${s.shortLabel} [${s.startFrame}, ${s.endFrame}) \u2014 ${s.sub}`;
+      const shortArm = armShort(s.arm);
+      const topTxt = pct < 7.5 ? `${idx + 1}` : shortArm ? `${idx + 1} \u00b7 ${shortArm}` : `${idx + 1}`;
+      const lblTxt = s.shortLabel === "Transition" && pct < 14 ? "Trans." : s.shortLabel;
+      btn.innerHTML = `<span class="ge-seg-btn__top">${topTxt}</span><span class="ge-seg-btn__lbl">${lblTxt}</span>`;
+      btn.addEventListener("click", () => {
+        seekToFrame(s.startFrame);
+        renderSegmentCards(idx, false);
+      });
+      segTrack.appendChild(btn);
+    });
+  };
+
+  const loadEpisode = (epId, autoStart) => {
     const found = episodes.find((e) => e.id === epId) || episodes[0];
     currentEp = found;
-    currentSegIdx = Math.min(found.defaultSeg || 0, found.segments.length - 1);
-    currentPhase = "start";
-    preloadEpisode(found);
+    currentSegIdx = 0;
+    currentSpeed = found.defaultSpeed || 1;
+    stopRafLoop();
 
     epTabs.forEach((t) => {
       const active = t.getAttribute("data-ge-ep") === found.id;
@@ -883,84 +931,145 @@ function initSegmentScrubber() {
     }
 
     renderTrack();
-    renderSegment();
+    buildGripperSvgBase();
+    renderSegmentCards(0, false);
+    updatePlayheadVisual(0);
+
+    video.pause();
+    video.poster = found.poster;
+    if (video.getAttribute("src") !== found.video) {
+      video.setAttribute("src", found.video);
+      video.load();
+    } else {
+      video.currentTime = 0;
+    }
+    applyPlaybackRate();
+
+    if (autoStart && !userPaused) {
+      video.play().catch(() => syncPlayUi(false));
+    } else {
+      syncPlayUi(false);
+    }
   };
 
-  epTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      stopPlay();
-      renderEpisode(tab.getAttribute("data-ge-ep"));
-    });
+  const togglePlay = () => {
+    if (video.paused) {
+      userPaused = false;
+      applyPlaybackRate();
+      video.play().catch(() => syncPlayUi(false));
+    } else {
+      userPaused = true;
+      video.pause();
+    }
+  };
+
+  video.addEventListener("play", () => {
+    applyPlaybackRate();
+    syncPlayUi(true);
+    startRafLoop();
+  });
+  video.addEventListener("pause", () => {
+    syncPlayUi(false);
+    stopRafLoop();
+  });
+  video.addEventListener("loadedmetadata", () => {
+    applyPlaybackRate();
+    syncFromFrame(frameFromVideoTime(video.currentTime), false);
+  });
+  video.addEventListener("timeupdate", () => {
+    if (!isScrubbing && video.paused) {
+      syncFromFrame(frameFromVideoTime(video.currentTime), false);
+    }
   });
 
-  phaseBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      stopPlay();
-      currentPhase = btn.getAttribute("data-ge-phase") || "start";
-      renderSegment();
+  if (videoWrap) {
+    videoWrap.addEventListener("click", (e) => {
+      if (e.target === playOverlay || (playOverlay && playOverlay.contains(e.target))) return;
+      togglePlay();
     });
-  });
+  }
+  if (playOverlay) playOverlay.addEventListener("click", togglePlay);
+  if (playBtn) playBtn.addEventListener("click", togglePlay);
 
   if (prevBtn) {
     prevBtn.addEventListener("click", () => {
-      stopPlay();
-      currentSegIdx = (currentSegIdx - 1 + currentEp.segments.length) % currentEp.segments.length;
-      currentPhase = "start";
-      renderSegment();
+      const nextIdx = (currentSegIdx - 1 + currentEp.segments.length) % currentEp.segments.length;
+      seekToFrame(currentEp.segments[nextIdx].startFrame);
+      renderSegmentCards(nextIdx, false);
     });
   }
-
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
-      stopPlay();
-      currentSegIdx = (currentSegIdx + 1) % currentEp.segments.length;
-      currentPhase = "start";
-      renderSegment();
+      const nextIdx = (currentSegIdx + 1) % currentEp.segments.length;
+      seekToFrame(currentEp.segments[nextIdx].startFrame);
+      renderSegmentCards(nextIdx, false);
     });
   }
 
-  if (playBtn) {
-    playBtn.addEventListener("click", () => {
-      if (playTimer !== null) stopPlay();
-      else startPlay();
+  speedBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentSpeed = Number(btn.getAttribute("data-ge-speed")) || 1;
+      applyPlaybackRate();
     });
-  }
+  });
 
+  epTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      userPaused = false;
+      loadEpisode(tab.getAttribute("data-ge-ep"), true);
+    });
+  });
+
+  // Click and drag scrubbing directly on the gripper waveform SVG
   if (gripSvg) {
-    gripSvg.addEventListener("click", (e) => {
-      stopPlay();
+    const scrubAtClientX = (clientX) => {
       const rect = gripSvg.getBoundingClientRect();
       if (!rect.width) return;
-      const frac = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+      const frac = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
       const frame = Math.floor(frac * currentEp.totalFrames);
-      const hitIdx = currentEp.segments.findIndex((s) => frame >= s.startFrame && frame < s.endFrame);
-      if (hitIdx >= 0) {
-        currentSegIdx = hitIdx;
-        const seg = currentEp.segments[hitIdx];
-        currentPhase = frame - seg.startFrame > (seg.endFrame - seg.startFrame) * 0.65 ? "end" : "start";
-        renderSegment();
-      }
+      seekToFrame(frame);
+    };
+    gripSvg.addEventListener("pointerdown", (e) => {
+      isScrubbing = true;
+      gripSvg.setPointerCapture(e.pointerId);
+      scrubAtClientX(e.clientX);
     });
+    gripSvg.addEventListener("pointermove", (e) => {
+      if (!isScrubbing) return;
+      scrubAtClientX(e.clientX);
+    });
+    const endScrub = (e) => {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      if (gripSvg.hasPointerCapture(e.pointerId)) {
+        gripSvg.releasePointerCapture(e.pointerId);
+      }
+    };
+    gripSvg.addEventListener("pointerup", endScrub);
+    gripSvg.addEventListener("pointercancel", endScrub);
   }
 
-  if (zoomTrigger && imgEl) {
-    zoomTrigger.addEventListener("click", () => {
-      const overlay = document.getElementById("zoom-overlay");
-      const target = document.getElementById("zoom-target");
-      const zoomCap = document.getElementById("zoom-caption");
-      if (!overlay || !target) return;
-      const seg = currentEp.segments[currentSegIdx];
-      target.src = imgEl.src;
-      target.alt = imgEl.alt;
-      if (zoomCap && seg) {
-        const fno = currentPhase === "start" ? seg.startFrame : seg.endVisFrame;
-        zoomCap.textContent = `${currentEp.sourceLabel} (${currentEp.episodeRef}) · Step ${currentSegIdx + 1}/${currentEp.segments.length} · Frame ${fno} · ${seg.sub}`;
-      }
-      overlay.classList.add("is-open");
-    });
+  // Auto-play muted when scrolled into view; pause when scrolled out
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!userPaused && video.paused) {
+            applyPlaybackRate();
+            video.play().catch(() => syncPlayUi(false));
+          }
+        } else if (!video.paused) {
+          video.pause();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(root);
   }
 
-  renderEpisode(episodes[0].id);
+  loadEpisode(episodes[0].id, false);
 }
 
 function initRolloutExplorer() {
