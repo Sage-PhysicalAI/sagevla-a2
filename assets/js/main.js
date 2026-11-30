@@ -219,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHeroShowcase();
   initArchitectureBlueprint();
   initDynamicsInstrument();
+  initAttentionMaskBoard();
   initEefAlignmentBoard();
   initSegmentScrubber();
   initRolloutExplorer();
@@ -930,4 +931,503 @@ function initArchitectureBlueprint() {
   };
 
   requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
+   Figure 6 — Interactive Attention Masking Board (FDM / IDM / Inference)
+   ========================================================================== */
+
+const ATTN_PALETTE = {
+  ctx: { fill: "#dcead2", stroke: "#97ad89" },
+  txt: { fill: "#f2e2c2", stroke: "#bda57c" },
+  fast: { fill: "#ddd0c4", stroke: "#a39181" },
+  img: { fill: "#f7d7df", stroke: "#c894a1" },
+  act: { fill: "#eec49a", stroke: "#bc8755" },
+};
+
+const ATTN_DEFAULT_NOTE =
+  '<strong>Full-attention layers shown</strong> (Qwen3.5 3:1 hybrid backbone; expert state token <em>q<sub>t</sub></em> omitted) &middot; Hover any query block to inspect its attention mask, or toggle optional stages in <em>Inference</em>.';
+
+const ATTN_NOTES = {
+  "fdm:ctx":
+    "<strong>FDM &middot; Context Prefix Queries:</strong> Causal self-attention across execution history (&le;32 frames), synchronized step-<em>t</em> camera views, task instruction, and robot state.",
+  "fdm:txt":
+    "<strong>FDM &middot; Text Reasoning Queries:</strong> Autoregressively attend to the context prefix and preceding reasoning tokens (Memory &rarr; Scene Caption &rarr; Subtask).",
+  "fdm:fast":
+    "<strong>FDM &middot; FAST Action Queries:</strong> Discrete action tokens precede future views in action-first training, attending causally to Context, Text reasoning, and prior FAST tokens.",
+  "fdm:img":
+    "<strong>FDM &middot; Future Image Queries (IBQ):</strong> Predict visual consequences at <em>t + H</em> conditioned causally on Context, Text reasoning, and preceding FAST action tokens.",
+  "fdm:act":
+    "<strong>FDM &middot; Action Expert Queries:</strong> Restricted to VLM tokens before the action-start marker (<strong>Context + Text</strong>) with 2&times;2 bidirectional chunk attention; teacher-forced FAST &amp; future Images (<strong>&times;</strong>) are excluded.",
+  "idm:ctx":
+    "<strong>IDM &middot; Context Prefix Queries:</strong> Causal self-attention across execution history (&le;32 frames), synchronized step-<em>t</em> camera views, task instruction, and robot state.",
+  "idm:txt":
+    "<strong>IDM &middot; Text Reasoning Queries:</strong> Autoregressively attend to the context prefix and preceding reasoning tokens before imagining target future frames.",
+  "idm:img":
+    "<strong>IDM &middot; Future Image Queries (IBQ):</strong> Placed <em>before</em> actions in future-first training, envisioning target visual states at <em>t + H</em> from Context and Text reasoning.",
+  "idm:fast":
+    "<strong>IDM &middot; FAST Action Queries:</strong> Inverse-dynamics discrete action tokens attend causally to Context, Text reasoning, and the preceding teacher-forced future-image tokens.",
+  "idm:act":
+    "<strong>IDM &middot; Action Expert Queries:</strong> Future-image tokens precede the action marker and remain <strong>visible</strong> in <em>Z<sub>t</sub></em> to guide flow denoising; only teacher-forced FAST tokens (<strong>&times;</strong>) are excluded.",
+  "inf:ctx":
+    "<strong>Inference &middot; Context Prefix Queries:</strong> Prefilled in a single pass and cached in K/V memory across autoregressive decoding and multi-step Euler ODE integration.",
+  "inf:txt":
+    "<strong>Inference &middot; Text Reasoning Queries (Optional):</strong> Decoded before action generation when explicit memory/subtask reasoning is enabled; skipped in direct reactive control.",
+  "inf:img":
+    "<strong>Inference &middot; Future Image Queries (Optional):</strong> Generated before the action expert in future-first (IDM) foresight mode; omitted in action-first and direct deployment.",
+};
+
+function initAttentionMaskBoard() {
+  const board = document.getElementById("attn-mask-board");
+  if (!board) return;
+
+  const svgFdm = document.getElementById("attn-svg-fdm");
+  const svgIdm = document.getElementById("attn-svg-idm");
+  const svgInf = document.getElementById("attn-svg-inf");
+  const readout = document.getElementById("attn-readout");
+  const modeTag = document.getElementById("attn-inf-mode");
+  const optBtns = Array.from(board.querySelectorAll("[data-attn-opt]"));
+
+  const state = { text: true, images: true };
+  const NS = "http://www.w3.org/2000/svg";
+
+  const el = (tag, attrs = {}) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    return node;
+  };
+
+  const getInfActNote = () => {
+    if (state.text && state.images) {
+      return "<strong>Inference &middot; Action Expert Queries:</strong> Reuses cached VLM K/V (<strong>Context + Text + Images</strong>) across Euler ODE steps (&tau;: 1 &rarr; 0) with bidirectional chunk attention—matching IDM training.";
+    }
+    if (state.text && !state.images) {
+      return "<strong>Inference &middot; Action Expert Queries (Action-First):</strong> Future images omitted; reuses cached <strong>Context + Text</strong> K/V across Euler ODE steps (&tau;: 1 &rarr; 0)—matching FDM training's visible context.";
+    }
+    if (!state.text && state.images) {
+      return "<strong>Inference &middot; Action Expert Queries (Visual Foresight):</strong> Text omitted; conditions continuous flow denoising on cached <strong>Context + Future Image</strong> K/V and bidirectional chunk attention.";
+    }
+    return "<strong>Inference &middot; Action Expert Queries (Direct &middot; 128.6 ms):</strong> Both optional stages omitted; integrates continuous actions immediately from <strong>Context Prefix</strong> K/V alone.";
+  };
+
+  const renderMatrix = (svg, panelKey, blocks, cfg) => {
+    if (!svg) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const { X0, Y0, P, viewW } = cfg;
+    let cursor = 0;
+    blocks.forEach((b) => {
+      b.start = cursor;
+      cursor += b.count;
+    });
+    const totalN = cursor;
+    const tokBlock = [];
+    blocks.forEach((b) => {
+      for (let i = 0; i < b.count; i += 1) tokBlock.push(b);
+    });
+
+    const rowsLayer = el("g");
+    const divLayer = el("g", { "pointer-events": "none" });
+    const outlineLayer = el("g", { "pointer-events": "none" });
+    const colsLayer = el("g");
+
+    const colLabelNodes = new Map();
+    const outlineNodes = new Map();
+
+    blocks.forEach((b) => {
+      const gRow = el("g", { class: "attn-row-group", "data-block": b.key });
+      const pal = ATTN_PALETTE[b.key];
+
+      // Left row label (1 or 2 lines, vertically centered on block)
+      const midY = Y0 + (b.start + b.count / 2) * P;
+      if (b.rowLines.length === 2) {
+        const t1 = el("text", {
+          x: X0 - 7,
+          y: midY - 2.6,
+          "text-anchor": "end",
+          "font-family": "Literata, Georgia, serif",
+          "font-size": "9.8",
+          fill: "#262420",
+        });
+        t1.textContent = b.rowLines[0];
+        gRow.appendChild(t1);
+
+        const isOpt = b.rowLines[1].startsWith("(");
+        const t2 = el("text", {
+          x: X0 - 7,
+          y: midY + 9.0,
+          "text-anchor": "end",
+          "font-family": "Literata, Georgia, serif",
+          "font-size": isOpt ? "8.5" : "9.8",
+          "font-style": isOpt ? "italic" : "normal",
+          fill: isOpt ? "#746f66" : "#262420",
+        });
+        t2.textContent = b.rowLines[1];
+        gRow.appendChild(t2);
+      }
+
+      // Matrix cells for rows in block b
+      for (let r = b.start; r < b.start + b.count; r += 1) {
+        for (let c = 0; c < totalN; c += 1) {
+          const cb = tokBlock[c];
+          const cx = X0 + c * P + 0.9;
+          const cy = Y0 + r * P + 0.9;
+          const cw = P - 1.8;
+
+          let stateCell = "empty";
+          if (b.isVlm) {
+            if (cb.isVlm && c <= r) stateCell = "vis";
+          } else if (!cb.isVlm) {
+            stateCell = "vis";
+          } else if (cb.excludedFromExpert) {
+            stateCell = "ex";
+          } else {
+            stateCell = "vis";
+          }
+
+          if (stateCell === "vis") {
+            gRow.appendChild(
+              el("rect", {
+                x: cx,
+                y: cy,
+                width: cw,
+                height: cw,
+                rx: 1.7,
+                fill: pal.fill,
+                stroke: pal.stroke,
+                "stroke-width": 0.85,
+              })
+            );
+          } else if (stateCell === "ex") {
+            gRow.appendChild(
+              el("rect", {
+                class: "attn-ex-rect",
+                x: cx,
+                y: cy,
+                width: cw,
+                height: cw,
+                rx: 1.7,
+                fill: "#fffefb",
+                stroke: "#d6cfc3",
+                "stroke-width": 0.85,
+              })
+            );
+            const mx = X0 + (c + 0.5) * P;
+            const my = Y0 + (r + 0.5) * P;
+            const d = 2.45;
+            gRow.appendChild(
+              el("path", {
+                class: "attn-ex-cross",
+                d: `M ${mx - d} ${my - d} L ${mx + d} ${my + d} M ${mx + d} ${my - d} L ${mx - d} ${my + d}`,
+                stroke: "#7a7368",
+                "stroke-width": 1.2,
+                "stroke-linecap": "round",
+              })
+            );
+          } else {
+            gRow.appendChild(
+              el("rect", {
+                x: cx,
+                y: cy,
+                width: cw,
+                height: cw,
+                rx: 1.7,
+                fill: "#faf8f3",
+                stroke: "#e6e1d6",
+                "stroke-width": 0.8,
+              })
+            );
+          }
+        }
+      }
+
+      // Transparent full-row hover hit area
+      gRow.appendChild(
+        el("rect", {
+          x: 2,
+          y: Y0 + b.start * P,
+          width: viewW - 4,
+          height: b.count * P,
+          fill: "transparent",
+        })
+      );
+
+      const outline = el("rect", {
+        class: "attn-band-outline",
+        x: X0 - 0.5,
+        y: Y0 + b.start * P - 0.5,
+        width: totalN * P + 1,
+        height: b.count * P + 1,
+        rx: 2.5,
+        fill: "none",
+        stroke: "#1f4b6e",
+        "stroke-width": 1.4,
+      });
+      outlineLayer.appendChild(outline);
+      outlineNodes.set(b.key, outline);
+
+      gRow.addEventListener("mouseenter", () => {
+        svg.classList.add("has-hover");
+        gRow.classList.add("is-hovered");
+        outline.style.opacity = "1";
+
+        // Highlight visible column headers for this query block
+        blocks.forEach((cb) => {
+          const colNode = colLabelNodes.get(cb.key);
+          if (!colNode) return;
+          let colVis = false;
+          if (b.isVlm) {
+            colVis = cb.isVlm && cb.start <= b.start;
+          } else {
+            colVis = !cb.isVlm || !cb.excludedFromExpert;
+          }
+          colNode.classList.toggle("is-lit", colVis);
+          colNode.classList.toggle("is-dim", !colVis);
+        });
+
+        if (readout) {
+          const note =
+            panelKey === "inf" && b.key === "act"
+              ? getInfActNote()
+              : ATTN_NOTES[`${panelKey}:${b.key}`] || ATTN_DEFAULT_NOTE;
+          readout.innerHTML = `<span>${note}</span>`;
+        }
+      });
+
+      gRow.addEventListener("mouseleave", () => {
+        svg.classList.remove("has-hover");
+        gRow.classList.remove("is-hovered");
+        outline.style.opacity = "0";
+        colLabelNodes.forEach((node) => {
+          node.classList.remove("is-lit", "is-dim");
+        });
+        if (readout) readout.innerHTML = `<span>${ATTN_DEFAULT_NOTE}</span>`;
+      });
+
+      rowsLayer.appendChild(gRow);
+    });
+
+    // Block divider hairlines + crisp dark Action Expert boundary
+    for (let i = 1; i < blocks.length; i += 1) {
+      const b = blocks[i];
+      const isExp = !b.isVlm;
+      const posX = X0 + b.start * P;
+      const posY = Y0 + b.start * P;
+      const stroke = isExp ? "#2c2924" : "#b7b0a2";
+      const sw = isExp ? 1.45 : 0.95;
+
+      divLayer.appendChild(
+        el("line", {
+          x1: posX,
+          y1: Y0,
+          x2: posX,
+          y2: Y0 + totalN * P,
+          stroke,
+          "stroke-width": sw,
+        })
+      );
+      divLayer.appendChild(
+        el("line", {
+          x1: X0,
+          y1: posY,
+          x2: X0 + totalN * P,
+          y2: posY,
+          stroke,
+          "stroke-width": sw,
+        })
+      );
+    }
+
+    // Bottom column labels
+    const colBaseY = Y0 + totalN * P + 14;
+    blocks.forEach((b) => {
+      const gCol = el("g", { class: "attn-col-lbl" });
+      const midX = X0 + (b.start + b.count / 2) * P;
+      const t = el("text", {
+        x: midX,
+        y: colBaseY,
+        "text-anchor": "middle",
+        "font-family": "Inter, -apple-system, sans-serif",
+        "font-size": "8.9",
+        "letter-spacing": "-0.01em",
+        fill: "#3a3630",
+      });
+      t.textContent = b.colLabel;
+      gCol.appendChild(t);
+
+      if (b.colSub) {
+        const ts = el("text", {
+          x: midX,
+          y: colBaseY + 9.4,
+          "text-anchor": "middle",
+          "font-family": "Literata, Georgia, serif",
+          "font-size": "8.0",
+          "font-style": "italic",
+          fill: "#78736a",
+        });
+        ts.textContent = b.colSub;
+        gCol.appendChild(ts);
+      }
+
+      colLabelNodes.set(b.key, gCol);
+      colsLayer.appendChild(gCol);
+    });
+
+    // Dynamic K/V cache summary pill at the bottom of Inference panel
+    if (panelKey === "inf") {
+      const parts = ["Context"];
+      if (state.text) parts.push("Text");
+      if (state.images) parts.push("Images");
+      const rhs = `${parts.join(" + ")}${parts.length === 1 ? " only" : ""}`;
+
+      const pillG = el("g");
+      pillG.appendChild(
+        el("rect", {
+          x: 16,
+          y: 214,
+          width: 242,
+          height: 18.5,
+          rx: 9.25,
+          fill: "#f3f7fa",
+          stroke: "#cbd8e5",
+          "stroke-width": 1,
+        })
+      );
+      const pt = el("text", {
+        x: 137,
+        y: 226.2,
+        "text-anchor": "middle",
+        "font-family": "Inter, sans-serif",
+        "font-size": "9.3",
+        "font-weight": "600",
+        fill: "#1f4b6e",
+      });
+      const tPre = el("tspan", {});
+      tPre.textContent = "Visible ";
+      const tZ = el("tspan", { "font-family": "Literata, Georgia, serif", "font-style": "italic", "font-size": "10.2" });
+      tZ.textContent = "Z";
+      const tSub = el("tspan", { dy: "2", "font-size": "7.2" });
+      tSub.textContent = "t";
+      const tRest = el("tspan", { dy: "-2" });
+      tRest.textContent = ` \u2190 ${rhs}`;
+      pt.appendChild(tPre);
+      pt.appendChild(tZ);
+      pt.appendChild(tSub);
+      pt.appendChild(tRest);
+      pillG.appendChild(pt);
+      colsLayer.appendChild(pillG);
+    }
+
+    svg.appendChild(rowsLayer);
+    svg.appendChild(divLayer);
+    svg.appendChild(outlineLayer);
+    svg.appendChild(colsLayer);
+  };
+
+  const renderInference = () => {
+    const infBlocks = [
+      { key: "ctx", count: 3, rowLines: ["Context", "prefix"], colLabel: "Context", isVlm: true },
+    ];
+    if (state.text) {
+      infBlocks.push({
+        key: "txt",
+        count: 2,
+        rowLines: ["Text reasoning", "(optional)"],
+        colLabel: "Text",
+        colSub: "(opt.)",
+        isVlm: true,
+      });
+    }
+    if (state.images) {
+      infBlocks.push({
+        key: "img",
+        count: 2,
+        rowLines: ["Image tokens", "(optional)"],
+        colLabel: "Images",
+        colSub: "(opt.)",
+        isVlm: true,
+      });
+    }
+    infBlocks.push({
+      key: "act",
+      count: 2,
+      rowLines: ["Action", "embeddings"],
+      colLabel: "Actions",
+      isVlm: false,
+    });
+
+    renderMatrix(svgInf, "inf", infBlocks, { X0: 86, Y0: 6, P: 19, viewW: 268 });
+
+    if (modeTag) {
+      if (state.text && state.images) modeTag.textContent = "Text + Images";
+      else if (state.text) modeTag.textContent = "Text only";
+      else if (state.images) modeTag.textContent = "Images only";
+      else modeTag.textContent = "Direct (128.6 ms)";
+    }
+  };
+
+  renderMatrix(
+    svgFdm,
+    "fdm",
+    [
+      { key: "ctx", count: 3, rowLines: ["Context", "prefix"], colLabel: "Context", isVlm: true },
+      { key: "txt", count: 2, rowLines: ["Text", "reasoning"], colLabel: "Text", isVlm: true },
+      {
+        key: "fast",
+        count: 2,
+        rowLines: ["FAST", "tokens"],
+        colLabel: "FAST",
+        isVlm: true,
+        excludedFromExpert: true,
+      },
+      {
+        key: "img",
+        count: 2,
+        rowLines: ["Image", "tokens"],
+        colLabel: "Images",
+        isVlm: true,
+        excludedFromExpert: true,
+      },
+      { key: "act", count: 2, rowLines: ["Action", "embeddings"], colLabel: "Actions", isVlm: false },
+    ],
+    { X0: 68, Y0: 6, P: 19, viewW: 280 }
+  );
+
+  renderMatrix(
+    svgIdm,
+    "idm",
+    [
+      { key: "ctx", count: 3, rowLines: ["Context", "prefix"], colLabel: "Context", isVlm: true },
+      { key: "txt", count: 2, rowLines: ["Text", "reasoning"], colLabel: "Text", isVlm: true },
+      { key: "img", count: 2, rowLines: ["Image", "tokens"], colLabel: "Images", isVlm: true },
+      {
+        key: "fast",
+        count: 2,
+        rowLines: ["FAST", "tokens"],
+        colLabel: "FAST",
+        isVlm: true,
+        excludedFromExpert: true,
+      },
+      { key: "act", count: 2, rowLines: ["Action", "embeddings"], colLabel: "Actions", isVlm: false },
+    ],
+    { X0: 68, Y0: 6, P: 19, viewW: 280 }
+  );
+
+  renderInference();
+
+  optBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-attn-opt");
+      if (key !== "text" && key !== "images") return;
+      state[key] = !state[key];
+      btn.classList.toggle("is-on", state[key]);
+      btn.setAttribute("aria-pressed", String(state[key]));
+      renderInference();
+      if (readout) {
+        readout.innerHTML = `<span>${getInfActNote()}</span>`;
+      }
+    });
+  });
 }

@@ -1551,21 +1551,122 @@
           continuous action denoising directly.
         </p>
 
-        <figure class="m-figure">
-          <div class="m-figure__frame" data-zoom>
-            <span class="m-figure__hint">Click to enlarge</span>
-            <img
-              src="assets/figures/attention_mask.png"
-              alt="Attention masks for FDM training, IDM training, and inference"
+        <figure class="m-figure" id="fig-attention-mask">
+          <div class="attn-board" id="attn-mask-board">
+            <!-- Top Axis Orientation & Symbol Key -->
+            <div class="attn-board__top">
+              <div class="attn-board__axes">
+                Rows: <strong>Queries</strong> (<em>Q</em>) &middot; Columns: <strong>Keys / Values</strong> (<em>K, V</em>)
+              </div>
+              <div class="attn-legend" aria-label="Attention matrix legend">
+                <span class="attn-leg">
+                  <i class="attn-swatch attn-swatch--vis" aria-hidden="true"></i>
+                  Visible connection
+                </span>
+                <span class="attn-leg">
+                  <i class="attn-swatch attn-swatch--ex" aria-hidden="true">&times;</i>
+                  Excluded from Expert
+                </span>
+                <span class="attn-leg">
+                  <i class="attn-swatch attn-swatch--exp" aria-hidden="true"></i>
+                  Expert bidirectional chunk
+                </span>
+              </div>
+            </div>
+
+            <!-- 3-Panel Native Vector Attention Matrices -->
+            <div class="attn-panels">
+              <!-- Panel 1: FDM Training -->
+              <div class="attn-panel">
+                <div class="attn-panel__head">
+                  <div class="attn-panel__title-row">
+                    <h4 class="attn-panel__title">FDM Training</h4>
+                  </div>
+                  <div class="attn-panel__sub">Action-first &middot; FAST precedes Images</div>
+                </div>
+                <svg
+                  id="attn-svg-fdm"
+                  class="attn-svg"
+                  viewBox="0 0 280 242"
+                  role="img"
+                  aria-label="FDM training attention mask matrix"
+                ></svg>
+              </div>
+
+              <!-- Panel 2: IDM Training -->
+              <div class="attn-panel">
+                <div class="attn-panel__head">
+                  <div class="attn-panel__title-row">
+                    <h4 class="attn-panel__title">IDM Training</h4>
+                  </div>
+                  <div class="attn-panel__sub">Future-first &middot; Images precede FAST</div>
+                </div>
+                <svg
+                  id="attn-svg-idm"
+                  class="attn-svg"
+                  viewBox="0 0 280 242"
+                  role="img"
+                  aria-label="IDM training attention mask matrix"
+                ></svg>
+              </div>
+
+              <!-- Panel 3: Flexible Inference -->
+              <div class="attn-panel attn-panel--inf">
+                <div class="attn-panel__head">
+                  <div class="attn-panel__title-row">
+                    <h4 class="attn-panel__title">Inference</h4>
+                    <span class="attn-inf-tag" id="attn-inf-mode">Text + Images</span>
+                  </div>
+                  <div class="attn-opt-group" role="group" aria-label="Toggle optional inference blocks">
+                    <span class="attn-opt-lbl">Optional:</span>
+                    <button
+                      type="button"
+                      class="attn-opt-btn is-on"
+                      data-attn-opt="text"
+                      aria-pressed="true"
+                    >
+                      <span class="attn-opt-check" aria-hidden="true">&#10003;</span>Text
+                    </button>
+                    <button
+                      type="button"
+                      class="attn-opt-btn is-on"
+                      data-attn-opt="images"
+                      aria-pressed="true"
+                    >
+                      <span class="attn-opt-check" aria-hidden="true">&#10003;</span>Images
+                    </button>
+                  </div>
+                </div>
+                <svg
+                  id="attn-svg-inf"
+                  class="attn-svg"
+                  viewBox="0 0 268 242"
+                  role="img"
+                  aria-label="Inference attention mask matrix with optional text and image blocks"
+                ></svg>
+              </div>
+            </div>
+
+            <noscript>
+              <img
+                src="assets/figures/attention_mask.png"
+                alt="Attention masks for FDM training, IDM training, and inference"
               />
+            </noscript>
+
+            <!-- Interactive Query-Row Inspection Readout -->
+            <div class="attn-board__foot" id="attn-readout" aria-live="polite">
+              <span><strong>Full-attention layers shown</strong> (Qwen3.5 3:1 hybrid backbone; expert state token <em>q<sub>t</sub></em> omitted) &middot; Hover any query block to inspect its attention mask, or toggle optional stages in <em>Inference</em>.</span>
+            </div>
           </div>
+
           <figcaption class="m-caption">
             <strong>Figure 6 &middot; Attention Masking Across Training and Inference.</strong>
             Colored cells denote visible query-to-key/value connections at
-            full-attention layers; crosses mark teacher-forced FAST action and
+            full-attention layers; crosses (<strong>&times;</strong>) mark teacher-forced FAST action and
             subsequent tokens excluded from the continuous action expert. Both
             text reasoning and future-image generation remain optional at
-            deployment.
+            deployment—toggle them directly in the <em>Inference</em> panel above.
           </figcaption>
         </figure>
       </section>

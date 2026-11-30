@@ -2267,6 +2267,266 @@ a:hover {
   padding: 20px 22px 16px;
 }
 
+/* ==========================================================================
+   Figure 6 — Native Interactive Attention Masking Board (Section 03)
+   ========================================================================== */
+
+.attn-board {
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.attn-board__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 9px 16px;
+  background: #faf8f2;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-sans);
+  font-size: 11.6px;
+  color: #4a463f;
+}
+
+.attn-board__axes strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.attn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.attn-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.5px;
+  font-size: 11.3px;
+  color: #4f4b43;
+}
+
+.attn-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.attn-swatch--vis {
+  background: linear-gradient(135deg, #dcead2 0%, #dcead2 50%, #f2e2c2 50%, #f2e2c2 100%);
+  border: 1px solid #9fa892;
+}
+
+.attn-swatch--ex {
+  background: #fffefb;
+  border: 1px solid #c9c2b6;
+  color: #6e675d;
+  font-weight: 600;
+}
+
+.attn-swatch--exp {
+  background: #eec49a;
+  border: 1.2px solid #2c2924;
+}
+
+.attn-panels {
+  display: grid;
+  grid-template-columns: 306fr 306fr 294fr;
+  align-items: start;
+}
+
+.attn-panel {
+  padding: 14px 13px 10px;
+  border-right: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.attn-panel:last-child {
+  border-right: none;
+}
+
+.attn-panel__head {
+  height: 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.attn-panel__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.attn-panel__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 32;
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.attn-panel__sub {
+  font-family: var(--font-sans);
+  font-size: 11.2px;
+  line-height: 1.35;
+  color: #6a665e;
+  margin-top: 3px;
+}
+
+.attn-inf-tag {
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(31, 75, 110, 0.075);
+  border: 1px solid rgba(31, 75, 110, 0.2);
+  border-radius: 999px;
+  padding: 1.5px 7.5px;
+  white-space: nowrap;
+}
+
+.attn-opt-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.attn-opt-lbl {
+  font-family: var(--font-sans);
+  font-size: 10.8px;
+  color: #6a665e;
+  margin-right: 1px;
+}
+
+.attn-opt-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 1.5px 7.5px;
+  border-radius: 4px;
+  border: 1px solid #cbc5b9;
+  background: #f5f2ea;
+  font-family: var(--font-sans);
+  font-size: 10.6px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #6e6a62;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.attn-opt-btn:hover {
+  border-color: #9e9688;
+  color: var(--ink);
+}
+
+.attn-opt-btn .attn-opt-check {
+  font-size: 9.5px;
+  opacity: 0.32;
+  transition: opacity 0.14s ease;
+}
+
+.attn-opt-btn.is-on {
+  background: #eef3f7;
+  border-color: rgba(31, 75, 110, 0.42);
+  color: #173a56;
+  font-weight: 600;
+}
+
+.attn-opt-btn.is-on .attn-opt-check {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.attn-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.attn-row-group {
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.attn-svg.has-hover .attn-row-group:not(.is-hovered) {
+  opacity: 0.42;
+}
+
+.attn-band-outline {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.attn-row-group.is-hovered .attn-band-outline {
+  opacity: 1;
+}
+
+.attn-row-group.is-hovered .attn-ex-rect {
+  fill: #fdf3f3;
+  stroke: #c78c8c;
+}
+
+.attn-row-group.is-hovered .attn-ex-cross {
+  stroke: #9e3838;
+}
+
+.attn-col-lbl {
+  transition: opacity 0.16s ease, fill 0.16s ease;
+}
+
+.attn-col-lbl.is-dim {
+  opacity: 0.38;
+}
+
+.attn-col-lbl.is-lit {
+  fill: #151513;
+  font-weight: 600;
+}
+
+.attn-board__foot {
+  padding: 10px 16px;
+  background: #faf8f2;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.52;
+  color: #3a3731;
+}
+
+.attn-board__foot span {
+  display: inline;
+}
+
+.attn-board__foot strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Figure 7 Composite (High-DPI Demo Strip + Harmonized Vector Bar Chart) */
 .vf-composite {
   display: grid;
@@ -2660,6 +2920,19 @@ body.release-preview .draft-only {
   }
   .seg-strip {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .attn-panels {
+    grid-template-columns: 1fr;
+  }
+  .attn-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    max-width: 340px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .attn-panel:last-child {
+    border-bottom: none;
   }
   .hbar-line {
     grid-template-columns: 116px 1fr 42px;
