@@ -23,7 +23,7 @@
     onload="this.media='all'"
   />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=15" />
+  <link rel="stylesheet" href="assets/css/style.css?v=21" />
 </head>
 <body>
   <div class="monograph-shell" id="top">
@@ -128,14 +128,14 @@
           <span class="doc-title__brand">SageVLA<span class="doc-title__ver">-A2</span></span>
           <span class="doc-title__sub">
             Towards <em>Zero-Shot</em> Instruction Following<br class="doc-title__br" />
-            with Autoregressive Context Reasoning
+            <span class="doc-title__hl">with Autoregressive Context Reasoning</span>
           </span>
         </h1>
 
         <p class="doc-deck">
           An any-to-any embodied foundation model unifying long-horizon visual
           memory, grounded language reasoning, bidirectional world foresight,
-          and continuous flow-matching control for zero-shot real-robot execution.
+          and continuous flow-matching control for zero-shot real&#8209;robot execution.
         </p>
 
         <p class="doc-byline-team" aria-label="Author team and affiliation">
@@ -2387,27 +2387,31 @@
           </div>
 
           <div class="instrument__body">
-            <!-- Sim 1: X2Real Summary + Full 8-Dimension Breakdown -->
+            <!-- Sim 1: X2Real Summary + Full Desktop & Mobile Breakdown -->
             <div class="sim-panel" id="sp-x2real">
               <p class="sim-lead">
-                <strong>X2Real Tabletop &amp; Mobile Manipulation (1,640 total episodes):</strong>
-                SageVLA-A2 achieves the highest success rate across Desktop
-                Reasoning (68.22%), Desktop Manipulation (<strong>52.33%</strong>,
-                +12.42% over <code>wall-oss-preview</code>), and Mobile
-                Operation (<strong>76.67% SR / 87.67 Score</strong>), with
-                standout gains on Memory Tracking (81.00%), Language Reasoning
-                (93.75%), and Bimanual Collaboration (90.00%).
+                <strong>X2Real Tabletop &amp; Mobile Manipulation (In-Distribution Split):</strong>
+                We report success rate (SR, %) and DAG progress score across
+                Desktop Reasoning, Desktop Manipulation, and Mobile tasks.
+                SageVLA-A2 achieves the highest success rate across all three
+                tracks, leading Desktop Reasoning (<strong>68.82%</strong>),
+                Desktop Manipulation (<strong>52.33%</strong>, +12.42% over
+                <code>Wall-OSS-preview</code>), and Mobile Operation
+                (<strong>76.67% SR / 87.67 Score</strong>, +18.34% SR over
+                <code>Wall-OSS-preview</code>), with standout gains on Memory
+                Tracking (81.00%), Language Reasoning (93.75%), Bimanual
+                Collaboration (90.00%), and Move Bottle to Bin (82.50%).
               </p>
 
               <div class="m-table-wrap" style="margin: 0;">
                 <table class="m-table">
                   <thead>
                     <tr>
-                      <th>Category / Capability (SR / Score)</th>
+                      <th>Category / Task (SR / DAG Score)</th>
                       <th class="num">Wall-OSS-0.5</th>
                       <th class="num">DreamZero</th>
                       <th class="num">&pi;<sub>0.5</sub></th>
-                      <th class="num">wall-oss-preview</th>
+                      <th class="num">Wall-OSS-preview</th>
                       <th class="num col-ours">SageVLA-A2 (Ours)</th>
                     </tr>
                   </thead>
@@ -2450,7 +2454,7 @@
                       <td class="num">5.44 <span class="sub-score">/ 37.88</span></td>
                       <td class="num">34.29 <span class="sub-score">/ 53.42</span></td>
                       <td class="num">67.88 <span class="sub-score">/ <strong>79.91</strong></span></td>
-                      <td class="num col-ours"><span class="cell-best">68.22</span> <span class="sub-score">/ 77.66</span></td>
+                      <td class="num col-ours"><span class="cell-best">68.82</span> <span class="sub-score">/ 77.66</span></td>
                     </tr>
                     <tr>
                       <td>Manipulation &middot; Fine Manipulation</td>
@@ -2492,10 +2496,34 @@
                       <td class="num">39.91 <span class="sub-score">/ 54.60</span></td>
                       <td class="num col-ours"><span class="cell-best">52.33 <span class="sub-score">/ 59.16</span></span></td>
                     </tr>
+                    <tr>
+                      <td>Mobile &middot; Move Bottle to Bin</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">37.50 <span class="sub-score">/ 70.50</span></td>
+                      <td class="num">35.00 <span class="sub-score">/ 67.00</span></td>
+                      <td class="num col-ours"><span class="cell-best">82.50 <span class="sub-score">/ 93.00</span></span></td>
+                    </tr>
+                    <tr>
+                      <td>Mobile &middot; Move Fruit to Basket</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">15.00 <span class="sub-score">/ 38.00</span></td>
+                      <td class="num"><span class="cell-best">85.00 <span class="sub-score">/ 93.50</span></span></td>
+                      <td class="num col-ours">75.00 <span class="sub-score">/ 85.50</span></td>
+                    </tr>
+                    <tr>
+                      <td>Mobile &middot; Put Bottle on Woodshelf</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">35.00 <span class="sub-score">/ 50.00</span></td>
+                      <td class="num">55.00 <span class="sub-score">/ 72.00</span></td>
+                      <td class="num col-ours"><span class="cell-best">72.50 <span class="sub-score">/ 84.50</span></span></td>
+                    </tr>
                     <tr class="row-summary">
-                      <td>Mobile Manipulation Avg. (3 Tasks)</td>
-                      <td class="num">&mdash;</td>
-                      <td class="num">&mdash;</td>
+                      <td>Mobile Operation Avg. (3 Tasks)</td>
+                      <td class="num">&ndash;</td>
+                      <td class="num">&ndash;</td>
                       <td class="num">29.17 <span class="sub-score">/ 52.83</span></td>
                       <td class="num">58.33 <span class="sub-score">/ 77.50</span></td>
                       <td class="num col-ours"><span class="cell-best">76.67 <span class="sub-score">/ 87.67</span></span></td>
