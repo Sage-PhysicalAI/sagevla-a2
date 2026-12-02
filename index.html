@@ -23,7 +23,7 @@
     onload="this.media='all'"
   />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=10" />
+  <link rel="stylesheet" href="assets/css/style.css?v=15" />
 </head>
 <body>
   <div class="monograph-shell" id="top">
@@ -132,40 +132,15 @@
           </span>
         </h1>
 
-        <div class="doc-authors" id="contributors" aria-label="Authors and affiliation">
-          <p class="doc-authors__list">
-            <span class="hero-author">Haoxiang Ma<sup class="fn-dag">&dagger;</sup>,</span>
-            <span class="hero-author">Jiahao Jiang<sup class="fn-star">*</sup>,</span>
-            <span class="hero-author">Liqun He<sup class="fn-star">*</sup>,</span>
-            <span class="hero-author">Xiaoxu Xu<sup class="fn-star">*</sup>,</span>
-            <span class="hero-author">Yuxiang Zhou<sup class="fn-star">*</sup>,</span>
-            <span class="hero-author">Ziyan He<sup class="fn-star">*</sup>,</span>
-            <span class="hero-author">Jiafei Cao<sup class="fn-star">*</sup>,</span>
-            <span class="hero-author">Jiaqi Peng,</span>
-            <span class="hero-author">Hangxu Liu,</span>
-            <span class="hero-author">Guosheng Li,</span>
-            <span class="hero-author">Zhaxizhuoma,</span>
-            <span class="hero-author">Hongtao Zhang,</span>
-            <span class="hero-author">Yili Tang,</span>
-            <span class="hero-author">Yunsong Zhou,</span>
-            <span class="hero-author">Yang Tian,</span>
-            <span class="hero-author">Junhao Cai,</span>
-            <span class="hero-author">Yangkun Zhu,</span>
-            <span class="hero-author">Yuan Gao,</span>
-            <span class="hero-author">Xing Gao,</span>
-            <span class="hero-author">Dongzhan Zhou,</span>
-            <span class="hero-author">Ming Zhou,</span>
-            <span class="hero-author">Chunhua Shen,</span>
-            <span class="hero-author">Yao Mu,</span>
-            <span class="hero-author">Weinan Zhang<sup class="fn-corr">&#9838;</sup></span>
-          </p>
-          <p class="doc-authors__affil">Physical Intelligence Team, Shanghai AI Laboratory</p>
-          <p class="doc-authors__notes">
-            <span><sup class="fn-dag">&dagger;</sup>Project lead</span>
-            <span><sup class="fn-star">*</sup>Core contributor</span>
-            <span><sup class="fn-corr">&#9838;</sup>Corresponding author</span>
-          </p>
-        </div>
+        <p class="doc-deck">
+          An any-to-any embodied foundation model unifying long-horizon visual
+          memory, grounded language reasoning, bidirectional world foresight,
+          and continuous flow-matching control for zero-shot real-robot execution.
+        </p>
+
+        <p class="doc-byline-team" aria-label="Author team and affiliation">
+          Physical Intelligence Team, Shanghai AI Laboratory
+        </p>
 
         <div class="action-bar">
           <a href="#citation" class="act-link act-link--primary">
@@ -241,13 +216,6 @@
           </div>
         </div>
 
-        <!-- Standalone Editorial Standfirst -->
-        <p class="doc-deck">
-          An any-to-any embodied foundation model unifying long-horizon visual
-          memory, grounded language reasoning, bidirectional world foresight,
-          and continuous flow-matching control for zero-shot real-robot execution.
-        </p>
-
         <!-- 4 Architectural Headline Metrics -->
         <div class="ledger-metrics">
           <div class="lmetric-cell">
@@ -300,7 +268,7 @@
           We argue that this bottleneck stems from <strong>how embodied data are
           represented during learning</strong>. Whereas LLMs learn over long
           token sequences, standard imitation slices robot trajectories into
-          isolated two-second windows—conditioning on a brief observation
+          isolated two-second windows, conditioning on a brief observation
           snippet to predict only a short action chunk. Task progress, physical
           dynamics, failed attempts, and visual consequences are discarded,
           confining supervision to a sparse, single-modality motor target.
@@ -437,21 +405,22 @@
           We evaluate a single pretrained SageVLA-A2 checkpoint directly on
           real dual-arm and dexterous platforms across unseen natural-language
           instructions, human-video recipe demonstrations, and in-episode
-          memory-guided grasp recovery—followed by specialist post-training on
-          deformable cable untangling, multi-stage MOF reaction setup, and
-          dexterous bottle uncapping.
+          memory-guided grasp recovery. We then study transfer through
+          specialist post-training on deformable cable untangling, multi-stage
+          MOF reaction setup, and dexterous bottle uncapping.
         </p>
 
 
         <h3 id="zero-shot" class="sub-heading">Zero-Shot Instruction Following</h3>
         <p class="prose">
           Both ARX-ACONE and ARX-LIFT2 appear in our self-collected
-          InternVLA-real pre-training subset (~600 hours, 12% sampling budget),
-          but audit of the training set confirmed that all evaluation
-          instructions, scene layouts, and object pose combinations were unseen.
-          To give strong VLA (&pi;<sub>0.5</sub>) and WAM (OpenWAM) baselines
-          experience with the exact same hardware, we train each baseline for an
-          additional 200,000 steps on InternVLA-real prior to zero-shot testing.
+          InternVLA-real pre-training subset (35,445 demonstrations, ~600 hours,
+          12% sampling budget), yet audit of the training corpus confirmed that
+          all evaluation instructions, scene layouts, and object pose
+          combinations were unseen. To give strong VLA (&pi;<sub>0.5</sub>) and
+          WAM (OpenWAM) baselines experience with the exact same hardware, we
+          train each baseline for an additional 200,000 steps on InternVLA-real
+          prior to zero-shot testing.
         </p>
 
         <!-- Standalone Bimanual Hardware Platforms Strip (Eliminates 4-Task Collage Duplication) -->
@@ -678,9 +647,9 @@
             Evaluated over 15 unseen trials per task (21 trials across 7
             objects &times; 3 layouts for Object Picking), SageVLA-A2
             outperforms both &pi;<sub>0.5</sub> and OpenWAM across all four
-            tasks; explicit text reasoning proves decisive for cluttered target
-            identification (85.7% vs. 47.6%) and multi-step sandwich assembly
-            (70.0% vs. 10.0%).
+            tasks; explicit text reasoning improves gripper closing timing and
+            proves decisive for cluttered target identification (85.7% vs.
+            47.6%) and multi-step sandwich assembly (70.0% vs. 10.0%).
           </figcaption>
         </figure>
 
@@ -689,11 +658,15 @@
           We further probe both components of the visual context prefix. First,
           with the <strong>Wuji dexterous hand</strong>, keeping the text prompt
           fixed while supplying a human demonstration video specifies which
-          fillings to select and in what order—achieving <strong>55.4% (36/65)</strong>
-          on seen recipes and <strong>33.3% (5/15)</strong> on held-out single-filling
-          recipes. Second, when picking up a nail at heights unseen during
-          demonstrations or DAgger, SageVLA-A2 uses the visual history of an
-          initial miss to recover on <strong>93.3%</strong> of second attempts.
+          fillings to select and in what order, achieving <strong>55.4% (36/65)</strong>
+          on seen recipes and <strong>33.3% (5/15)</strong> on held-out recipes
+          (with all five held-out successes coming from the single-filling
+          recipe). Second, when grasping a nail placed directly on a
+          white-cloth tabletop at a held-out height to reduce visual height cues
+          relative to the two raised platforms seen during demonstrations and
+          DAgger, SageVLA-A2 recovers from <strong>11 of its 12 initial
+          misses</strong> on the second attempt to reach <strong>93.3%</strong>
+          cumulative success.
         </p>
 
         <figure class="m-figure">
@@ -761,43 +734,87 @@
           </figcaption>
         </figure>
 
-        <div class="m-table-wrap">
-          <table class="m-table">
-            <thead>
-              <tr>
-                <th>In-Episode Nail Grasp at Unseen Heights (15 Trials)</th>
-                <th class="num">1 Attempt</th>
-                <th class="num">2 Attempts (Cumulative)</th>
-                <th class="num">Retry Gain</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>w/o historical frames during fine-tuning</td>
-                <td class="num">13.3%</td>
-                <td class="num">40.0%</td>
-                <td class="num">+26.7%</td>
-              </tr>
-              <tr>
-                <td>w/o pre-trained weights (trained from scratch w/ history)</td>
-                <td class="num">6.7%</td>
-                <td class="num">33.3%</td>
-                <td class="num">+26.6%</td>
-              </tr>
-              <tr class="row-ours">
-                <td>SageVLA-A2 (Ours)</td>
-                <td class="num"><span class="cell-best">20.0%</span></td>
-                <td class="num"><span class="cell-best">93.3%</span></td>
-                <td class="num"><span class="cell-gain">+73.3%</span></td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="m-caption">
-            <strong>Table 1 &middot; In-Episode Retry Adaptation.</strong>
-            Both large-scale temporal pre-training and historical visual frames
-            are essential to self-correct missed grasps at held-out heights.
-          </p>
-        </div>
+        <figure class="m-figure">
+          <div class="m-figure__frame m-figure__frame--svg">
+            <div class="vf-composite">
+              <div class="vf-composite__demo" data-zoom>
+                <img
+                  src="assets/figures/memory-adaptation-setup.png"
+                  alt="Nail grasp height setup comparing raised demonstration platforms with held-out white-cloth tabletop"
+                />
+              </div>
+              <div class="vf-composite__chart">
+                <svg
+                  class="m-fig-svg"
+                  viewBox="0 0 388 188"
+                  role="img"
+                  aria-label="Memory-based adaptation cumulative success rates after one and two grasp attempts: SageVLA-A2 20.0% to 93.3%, w/o history 13.3% to 40.0%, w/o pretrain 6.7% to 33.3%"
+                >
+                  <text x="224" y="17" text-anchor="middle" font-family="Newsreader, Charter, Georgia, serif" font-size="14" font-weight="600" fill="#181613">
+                    Cumulative success (%)
+                  </text>
+
+                  <!-- Gridlines 0, 25, 50, 75, 100 -->
+                  <line x1="104" y1="28" x2="104" y2="144" stroke="#8a847a" stroke-width="1.15" />
+                  <line x1="164" y1="28" x2="164" y2="144" stroke="#ece8df" stroke-width="1" />
+                  <line x1="224" y1="28" x2="224" y2="144" stroke="#ece8df" stroke-width="1" />
+                  <line x1="284" y1="28" x2="284" y2="144" stroke="#ece8df" stroke-width="1" />
+                  <line x1="344" y1="28" x2="344" y2="144" stroke="#ece8df" stroke-width="1" />
+
+                  <!-- Group 1: SageVLA-A2 (20.0% -> 93.3%) -->
+                  <text x="95" y="52" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12.2" font-weight="600" fill="#181613">
+                    SageVLA-A2
+                  </text>
+                  <rect x="104" y="34" width="48.0" height="13" rx="2" fill="#9fb8c9" stroke="#7896ab" stroke-width="0.9" />
+                  <text x="157" y="44" font-family="Newsreader, Georgia, serif" font-size="11.2" fill="#383733">20.0%</text>
+                  <rect x="104" y="49" width="223.9" height="14" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.95" />
+                  <text x="333" y="59.5" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="700" fill="#181613">93.3%</text>
+
+                  <!-- Group 2: w/o history (13.3% -> 40.0%) -->
+                  <text x="95" y="90" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12" fill="#383733">
+                    w/o history
+                  </text>
+                  <rect x="104" y="72" width="31.9" height="13" rx="2" fill="#eadbc9" stroke="#c7ae91" stroke-width="0.9" />
+                  <text x="141" y="82" font-family="Newsreader, Georgia, serif" font-size="11" fill="#4a453d">13.3%</text>
+                  <rect x="104" y="87" width="96.0" height="14" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.95" />
+                  <text x="205" y="97.5" font-family="Newsreader, Georgia, serif" font-size="11.2" font-weight="600" fill="#383733">40.0%</text>
+
+                  <!-- Group 3: w/o pretrain (6.7% -> 33.3%) -->
+                  <text x="95" y="128" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12" fill="#383733">
+                    w/o pretrain
+                  </text>
+                  <rect x="104" y="110" width="16.1" height="13" rx="2" fill="#ede9e1" stroke="#c4bfb4" stroke-width="0.9" />
+                  <text x="125" y="120" font-family="Newsreader, Georgia, serif" font-size="11" fill="#5e5b54">6.7%</text>
+                  <rect x="104" y="125" width="79.9" height="14" rx="2" fill="#d5d0c6" stroke="#aba599" stroke-width="0.95" />
+                  <text x="189" y="135.5" font-family="Newsreader, Georgia, serif" font-size="11.2" font-weight="600" fill="#4a453d">33.3%</text>
+
+                  <!-- Baseline & Ticks -->
+                  <line x1="104" y1="144" x2="344" y2="144" stroke="#8a847a" stroke-width="1.15" />
+                  <text x="104" y="158" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.5" fill="#706e67">0%</text>
+                  <text x="164" y="158" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.5" fill="#706e67">25%</text>
+                  <text x="224" y="158" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.5" fill="#706e67">50%</text>
+                  <text x="284" y="158" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.5" fill="#706e67">75%</text>
+                  <text x="344" y="158" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.5" fill="#706e67">100%</text>
+
+                  <!-- Legend -->
+                  <rect x="120" y="169" width="9" height="9" rx="1.8" fill="#9fb8c9" stroke="#7896ab" stroke-width="0.85" />
+                  <text x="134" y="177.5" font-family="Newsreader, Georgia, serif" font-size="11.2" fill="#383733">First attempt</text>
+                  <rect x="214" y="169" width="9" height="9" rx="1.8" fill="#2c5570" stroke="#1e3d52" stroke-width="0.85" />
+                  <text x="228" y="177.5" font-family="Newsreader, Georgia, serif" font-size="11.2" fill="#181613">Within two attempts</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <figcaption class="m-caption">
+            <strong>Figure 3 &middot; Memory-Based Adaptation in Nail Grasping.</strong>
+            Left: Trained only on two raised platforms (blue), the robot is
+            tested on a held-out tabletop height (yellow) covered with a white
+            cloth to remove visual depth cues. Right: Over 15 trials per policy,
+            SageVLA-A2 recovers from 11 of 12 initial misses (20.0% &rarr;
+            <strong>93.3%</strong>), outperforming fine-tuning without history
+            (40.0%) or training from scratch with history (33.3%).
+          </figcaption>
+        </figure>
 
         <h3 id="fine-tuning" class="sub-heading">Task-Specific Fine-Tuning</h3>
         <p class="prose">
@@ -806,8 +823,8 @@
           <strong>cable untangling</strong> (exploratory strategy switching
           under complex entanglements), long-horizon <strong>MOF reaction
           setup</strong> (multi-stage laboratory precision), and
-          <strong>bottle uncapping</strong> on the Wuji dexterous hand—an
-          embodiment morphology completely unseen during pre-training.
+          <strong>bottle uncapping</strong> on the Wuji dexterous hand, a
+          robot morphology completely unseen during pre-training.
         </p>
 
         <figure class="m-figure">
@@ -978,7 +995,7 @@
           </div>
 
           <figcaption class="m-caption">
-            <strong>Figure 3 &middot; Task-Specific Fine-Tuning Across Three Real-World Tasks.</strong>
+            <strong>Figure 4 &middot; Task-Specific Fine-Tuning Across Three Real-World Tasks.</strong>
             Top: Evaluation setups for deformable cable untangling, multi-stage
             MOF reaction setup, and Wuji dexterous bottle uncapping. Bottom:
             SageVLA-A2 consistently leads in success rate, untangles cables
@@ -991,9 +1008,9 @@
         <h3 id="rollouts" class="sub-heading">Multi-Speed Rollout Gallery</h3>
         <p class="prose">
           Inspect full-frame qualitative rollouts across all nine real-robot
-          evaluation settings—spanning unseen zero-shot instructions,
+          evaluation settings, covering unseen zero-shot instructions,
           in-episode memory retry, human-video demonstration following, and
-          specialist fine-tuning—with selectable playback speeds.
+          specialist fine-tuning at selectable playback speeds.
         </p>
         <div class="instrument" id="rollout-inspector">
           <div class="instrument__bar">
@@ -1080,9 +1097,9 @@
 
         <p class="prose">
           Prior attempts to combine world modeling with control typically
-          separate modalities across distinct modules—either delegating visual
+          separate modalities across distinct modules, either delegating visual
           prediction to an external video diffusion model or partitioning
-          modalities across separate experts—making it difficult to share
+          modalities across separate experts, which makes it difficult to share
           representations under one objective. Inspired by native unified
           multimodal models, SageVLA-A2 places text, discrete images, and
           discrete actions into a <strong>single autoregressive token vocabulary</strong>
@@ -1473,11 +1490,11 @@
           </div>
 
           <figcaption class="m-caption">
-            <strong>Figure 4 &middot; Architecture of SageVLA-A2.</strong>
+            <strong>Figure 5 &middot; Architecture of SageVLA-A2.</strong>
             A shared Qwen3.5-4B VLM models textual reasoning (<em>Memory &rarr; Scene Caption &rarr; Subtask</em>),
             future images, and discrete actions conditioned on visual context,
-            task specification, and the current observation—supporting both
-            future-first (IDM) and action-first (FDM) orders—while a lightweight
+            task specification, and the current observation, supporting both
+            future-first (IDM) and action-first (FDM) orders. A lightweight
             825M action expert reads visible full-attention K/V states for
             continuous flow-matching action decoding.
           </figcaption>
@@ -1501,11 +1518,10 @@
           indices via frozen <strong>Index Backpropagation Quantization (IBQ)</strong>
           and action chunks are mapped to discrete tokens via <strong>FAST</strong>.
           Both vocabularies extend the VLM's embedding table and output
-          projection. Simultaneously, our 825M action expert—matching Qwen3.5's
-          3:1 interleaved Gated DeltaNet and Full-Attention geometry—draws four
-          independent noise-time pairs per VLM forward pass and trains
-          end-to-end with Muon for 260,000 steps (global batch size 1,600)
-          without gradient insulation.
+          projection. Paired with Qwen3.5's 3:1 interleaved Gated DeltaNet and
+          Full-Attention geometry, our 825M action expert reads visible VLM
+          keys and values at full-attention layers and trains jointly through
+          multi-sample flow matching without gradient insulation.
         </p>
 
         <figure class="m-figure">
@@ -1516,7 +1532,7 @@
               />
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 5 &middot; Concrete Embodied Sequence.</strong> Top:
+            <strong>Figure 6 &middot; Concrete Embodied Sequence.</strong> Top:
             The context prefix combines a 16-second (32-frame) execution
             history, three synchronized camera views at step <em>t</em>, task
             instruction, and robot state. Bottom: The same demonstration step
@@ -1529,7 +1545,7 @@
           Conditioned on visual history, language instruction, and the current
           observation at step <em>t</em>, a single pretrained SageVLA-A2
           checkpoint can also decode future frames at <em>t + H</em> directly in
-          future-first (IDM) mode—capturing rigid and deformable dynamics on
+          future-first (IDM) mode, capturing rigid and deformable dynamics on
           in-domain platforms as well as plausible zero-shot task progress
           across unseen tasks, embodiments, and environments.
         </p>
@@ -1542,7 +1558,7 @@
             />
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 6 &middot; In-Domain and Zero-Shot Future-Image Generation.</strong>
+            <strong>Figure 7 &middot; In-Domain and Zero-Shot Future-Image Generation.</strong>
             Without task-specific fine-tuning, a single pretrained SageVLA-A2
             model anticipates future observations at <em>t + H</em> across
             in-domain robot and simulation settings (left) and zero-shot across
@@ -1680,7 +1696,7 @@
                 <span class="dyn-readout__summary" id="dyn-summary">
                   <strong>Direct Reactive Mode:</strong> Skips autoregressive
                   text and image decoding so the action expert integrates from
-                  noise immediately—achieving <strong>91.1%</strong> on continuous liquid pouring.
+                  noise immediately, achieving <strong>91.1%</strong> on continuous liquid pouring.
                 </span>
                 <span class="dyn-readout__ms" id="dyn-ms">128.58 ms / chunk &middot; RTX 5090</span>
               </div>
@@ -1837,12 +1853,12 @@
           </div>
 
           <figcaption class="m-caption">
-            <strong>Figure 7 &middot; Attention Masking Across Training and Inference.</strong>
+            <strong>Figure 8 &middot; Attention Masking Across Training and Inference.</strong>
             Colored cells denote visible query-to-key/value connections at
             full-attention layers; crosses (<strong>&times;</strong>) mark teacher-forced FAST action and
             subsequent tokens excluded from the continuous action expert. Both
             text reasoning and future-image generation remain optional at
-            deployment—toggle them directly in the <em>Inference</em> panel above.
+            deployment, and can be toggled directly in the <em>Inference</em> panel above.
           </figcaption>
         </figure>
       </section>
@@ -1859,10 +1875,10 @@
         <p class="prose">
           SageVLA-A2 is pre-trained on <strong>2.1M robot episodes</strong>
           spanning approximately <strong>18,000 hours</strong> (1.7B frames)
-          across nine sources—combining synthetic data (InternData-A1) with
+          across nine sources, combining synthetic data (InternData-A1) with
           eight real-world robot and handheld UMI corpora (ABC-130k,
           AgiBotWorld, InternVLA-real, Galaxea, DROID, HiFi-UMI, FastUMI, and
-          Hy-UMI)—alongside <strong>3M multimodal QA samples</strong> covering
+          Hy-UMI), alongside <strong>3M multimodal QA samples</strong> covering
           general VQA, 2D bounding boxes, spatial point localization, and
           end-effector trajectory waypoints.
         </p>
@@ -1878,12 +1894,12 @@
         <figure class="m-figure">
           <div class="m-figure__frame" data-zoom>
             <img
-              src="assets/figures/data_recipe.png"
+              src="assets/figures/data_recipe.png?v=2"
               alt="SageVLA-A2 pretraining data mixture"
               />
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 8 &middot; Pre-Training Data Recipe.</strong> Left:
+            <strong>Figure 9 &middot; Pre-Training Data Recipe.</strong> Left:
             Sampling budget across simulation, real-robot platforms, and
             handheld UMI grippers. Right: Multimodal co-training distribution
             across General QA (637K), Box QA (879K), Point QA (832K), and
@@ -1900,7 +1916,7 @@
           using canonical gripper axes <strong>(Forward, Left, Up)</strong>,
           <strong>[left, right]</strong> arm ordering, relative 3D displacement
           and continuous 6D relative rotation expressed in the current canonical
-          EEF frame, and normalized absolute gripper opening—eliminating
+          EEF frame, and normalized absolute gripper opening, removing
           dependence on source-specific world coordinates.
         </p>
 
@@ -2131,7 +2147,7 @@
           </div>
 
           <p class="m-caption eef-board__cap">
-            <strong>Table 2 &middot; Canonical 32-D End-Effector Alignment.</strong>
+            <strong>Table 1 &middot; Canonical 32-D End-Effector Alignment.</strong>
             Select any EEF corpus above to inspect its raw coordinate convention:
             mismatched rotations, tool-frame axes, gripper polarities, and arm
             orders are aligned online into a world-frame-invariant relative 6D
@@ -2143,24 +2159,29 @@
         <p class="prose">
           Learning structured text reasoning requires step-level supervision
           aligned with physical contact changes, yet raw robot corpora provide
-          at most one coarse episode prompt. We detect settled gripper
-          transitions offline to place <em>boundary anchors</em> and delayed
-          <em>visual confirmation</em> frames within a 12–48 frame composite
-          budget, segment each trajectory with Qwen3.8 across <strong>18
-          canonical manipulation skills</strong>, and filter every output through
-          deterministic schema, actor-skill semantic, and 1-frame gripper
-          boundary audits without requiring a separate judge model.
+          at most one coarse episode prompt. Within an adaptive 12–48 frame
+          multi-view composite budget, we combine settled gripper <em>boundary
+          anchors</em>, delayed <em>visual confirmation</em> frames, and
+          <em>arm-pause</em> frames with uniform context frames, then partition
+          each trajectory with Qwen3.8 into five interval types (<em>active
+          manipulation</em> across <strong>18 canonical skills</strong>,
+          <em>transition</em>, <em>idle</em>, <em>human intervention</em>, or
+          <em>unknown</em>). Every output passes deterministic schema,
+          semantic-consistency, and 1-frame gripper boundary audits without a
+          separate judge model (regenerating failed predictions once), while
+          textual memory <em>M</em><sub>t</sub> stays unchanged across
+          transition and idle phases.
         </p>
 
         <figure class="m-figure">
           <div class="m-figure__frame" data-zoom>
             <img
-              src="assets/figures/language_annotation_pipeline.png"
+              src="assets/figures/language_annotation_pipeline.png?v=2"
               alt="Automated state-aware language annotation pipeline"
               />
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 9 &middot; Automated Grounded Language Annotation Pipeline.</strong>
+            <strong>Figure 10 &middot; Automated Grounded Language Annotation Pipeline.</strong>
             (a–b) Proprioceptive gripper transitions anchor crop-free multi-view
             composites. (c) Qwen3.8 segments active manipulation primitives and
             scene snapshots. (d–e) Deterministic schema, semantic, and gripper
@@ -2197,7 +2218,7 @@
             <div class="ge-meta-strip">
               <div class="ge-prompt-wrap">
                 <span class="ge-prompt-tag">Episode Prompt &ell;</span>
-                <span class="ge-prompt-text" id="ge-prompt">"Make a beef sandwich"</span>
+                <span class="ge-prompt-text" id="ge-prompt">"Assemble a beef sandwich on the blue plate."</span>
               </div>
               <div class="ge-meta-badges">
                 <span class="ge-badge ge-badge--src" id="ge-src-badge">InternVLA-real &middot; ARX-LIFT2</span>
@@ -2249,12 +2270,12 @@
 
               <div class="ge-inspect" id="ge-inspect">
                 <div class="ge-seg-head">
-                  <span class="ge-step-counter" id="ge-step-counter">Step 1 / 7</span>
-                  <span class="ge-interval-mono" id="ge-interval">[0, 420) &middot; 0.0&ndash;14.0 s</span>
+                  <span class="ge-step-counter" id="ge-step-counter">Step 1 / 10</span>
+                  <span class="ge-interval-mono" id="ge-interval">[0, 255) &middot; 0.0&ndash;8.5 s (8.5 s)</span>
                   <div class="ge-seg-pills">
-                    <span class="ge-pill ge-pill--skill" id="ge-skill-pill">Skill: Pick</span>
-                    <span class="ge-pill ge-pill--arm" id="ge-arm-pill">Right Arm</span>
-                    <span class="ge-pill ge-pill--out" id="ge-out-pill">Outcome: Success &check;</span>
+                    <span class="ge-pill ge-pill--nonactive" id="ge-skill-pill">Idle Interval</span>
+                    <span class="ge-pill ge-pill--arm" id="ge-arm-pill" hidden>Idle</span>
+                    <span class="ge-pill ge-pill--out" id="ge-out-pill" hidden>Outcome: Success &check;</span>
                   </div>
                 </div>
 
@@ -2265,7 +2286,7 @@
                       <span class="ge-mem-note" id="ge-mem-note">Last completed active step</span>
                     </div>
                     <p class="seg-field__val is-empty" id="sf-mem">
-                      Empty &mdash; no active manipulation step completed yet.
+                      Empty: no active manipulation step completed yet.
                     </p>
                   </div>
                   <div class="seg-field seg-field--scn">
@@ -2274,7 +2295,7 @@
                       <span class="ge-mem-note">Present-tense spatial snapshot</span>
                     </div>
                     <p class="seg-field__val" id="sf-scn">
-                      "A blue plate sits empty on a grid table, a beef steak rests on a wooden rack to the left, and a metal rack holds two upright bread slices to the right; both grippers are empty."
+                      "An empty blue plate sits at the center of the checkered table, with a beef steak on a wooden stand to the left, two upright bread slices in a metal rack to the right, and both grippers open."
                     </p>
                   </div>
                   <div class="seg-field seg-field--sub">
@@ -2283,15 +2304,18 @@
                       <span class="ge-mem-note">Immediate verb-first goal</span>
                     </div>
                     <p class="seg-field__val" id="sf-sub">
-                      "Pick up a bread slice from the rack with the right arm"
+                      "Hold both arms stationary at the starting pose"
                     </p>
                   </div>
                 </div>
 
                 <div class="ge-action-cap">
-                  <span class="ge-action-cap__lbl">Verified Execution Summary</span>
+                  <div class="seg-field__head">
+                    <span class="ge-action-cap__lbl">Action Caption</span>
+                    <span class="ge-mem-note">Used for semantic verification</span>
+                  </div>
                   <p class="ge-action-cap__txt" id="ge-cap">
-                    The right arm moves to the bread rack, grasps an upright bread slice, and lifts it free of the rack.
+                    Both arms remain stationary at the starting corners before approaching the bread rack.
                   </p>
                 </div>
               </div>
@@ -2326,9 +2350,9 @@
 
               <div class="ge-foot-note">
                 <span id="ge-highlight-note">
-                  Alternating bimanual Pick/Place sequence with sharp dual-gripper cycles locked to every segment boundary.
+                  Alternating bimanual Pick/Place steps with textual memory retained across transitions.
                 </span>
-                <span class="ge-foot-ref" id="ge-ep-ref">Make_a_beef_sandwich &middot; ep #11</span>
+                <span class="ge-foot-ref" id="ge-ep-ref">InternVLA-real &middot; Bimanual Joint &middot; 10 segments</span>
               </div>
             </div>
           </div>
@@ -2486,7 +2510,8 @@
               <p class="sim-lead">
                 <strong>RoboDojo 42-Task Bimanual Benchmark:</strong>
                 SageVLA-A2 ranks <strong>#1 on Memory</strong> across all
-                evaluated policies and agents (<strong>58.67% SR / 58.99 Score</strong>)
+                evaluated policies and agents, surpassing even the 14B
+                world-action model VPP2 (<strong>58.67% SR / 58.99 Score</strong>),
                 and places <strong>#2 overall</strong> (26.52% / 32.31, a
                 <strong>3.7&times;</strong> gain over InternVLA-A1.5).
               </p>
@@ -2593,7 +2618,7 @@
             <!-- Sim 3: WET-OP Bench -->
             <div class="sim-panel" id="sp-wetop" hidden>
               <p class="sim-lead">
-                <strong>WET-OP Bench Simulated Wet-Lab (20 Dual-Arm Tasks):</strong>
+                <strong><a href="https://wet-op-bench.pages.dev/" target="_blank" rel="noopener noreferrer">WET-OP Bench</a> Simulated Wet-Lab (20 Dual-Arm Tasks):</strong>
                 Evaluates dual-arm manipulation in scientific wet-lab workflows
                 directly against physical experimental outcomes. SageVLA-A2
                 outperforms all baselines across both demonstrated protocols and
@@ -2686,10 +2711,10 @@
               </tbody>
             </table>
             <p class="m-caption">
-              <strong>Table 3 &middot; Pre-Training with Visual History.</strong>
-              Even when both 2B policies receive identical history during
-              RMBench fine-tuning, learning temporal context during pre-training
-              adds +17.01% mean success.
+              <strong>Table 2 &middot; Pre-Training with Visual History (RMBench).</strong>
+              Across ten equally weighted task settings where both 2B policies
+              receive identical history during fine-tuning, learning temporal
+              context during pre-training adds +17.01% mean success.
             </p>
           </div>
 
@@ -2737,7 +2762,7 @@
               </tbody>
             </table>
             <p class="m-caption">
-              <strong>Table 4 &middot; Discrete Future-Image Ablation (RoboTwin).</strong>
+              <strong>Table 3 &middot; Discrete Future-Image Ablation (RoboTwin).</strong>
               Joint FDM + IDM training achieves the best accuracy on both splits
               while retaining fast direct deployment without image decoding latency.
             </p>
@@ -2849,7 +2874,7 @@
             </svg>
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 10 &middot; Plug-and-Play External Semantic Guidance.</strong>
+            <strong>Figure 11 &middot; Plug-and-Play External Semantic Guidance.</strong>
             Because reasoning is expressed in natural language, replacing the
             4B policy's internal reasoning stream with Qwen3.8-27B or
             Qwen3.8-Flash (125B) lifts RoboDojo <code>classify_objects</code>
@@ -2870,9 +2895,9 @@
 
         <p class="prose">
           SageVLA-A2 demonstrates that learning from rich temporal and
-          multimodal context—unifying long-horizon visual memory, step-level
+          multimodal context, unifying long-horizon visual memory, step-level
           grounded language reasoning, bidirectional future-image modeling, and
-          continuous flow-matching control—enables a single pretrained policy to
+          continuous flow-matching control, enables a single pretrained policy to
           follow unseen instructions zero-shot on real robots and transfer
           cleanly to complex manipulation via fine-tuning. Looking ahead, we
           plan to predict variable-horizon action steps directly from the VLM to
@@ -2913,7 +2938,7 @@
     <div class="zoom-overlay__cap" id="zoom-caption"></div>
   </div>
 
-  <script src="assets/js/grounded_episodes.js?v=2"></script>
-  <script src="assets/js/main.js?v=2"></script>
+  <script src="assets/js/grounded_episodes.js?v=4"></script>
+  <script src="assets/js/main.js?v=5"></script>
 </body>
 </html>

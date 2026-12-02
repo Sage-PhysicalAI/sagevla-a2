@@ -30,7 +30,7 @@ const DYN_MODES = {
     labelX: 430,
     kvLabel: "Visible K / V \u2192 Expert: Prefix only",
     summary:
-      "<strong>Direct Reactive Mode:</strong> Skips autoregressive text and image decoding so the action expert integrates from noise immediately—achieving <strong>91.1%</strong> on continuous liquid pouring.",
+      "<strong>Direct Reactive Mode:</strong> Skips autoregressive text and image decoding so the action expert integrates from noise immediately, achieving <strong>91.1%</strong> on continuous liquid pouring.",
     ms: "128.58 ms / chunk \u00b7 RTX 5090",
     wPre: 56.35,
     wNtp: 0,
@@ -63,7 +63,7 @@ const DYN_MODES = {
     labelX: 484,
     kvLabel: "Visible K / V \u2192 Expert: Prefix + Text Reasoning",
     summary:
-      "<strong>Deliberate Reasoning Mode:</strong> Generates explicit <em>Memory \u2192 Scene \u2192 Subtask</em> tokens before action denoising—lifting multi-step sandwich assembly from <strong>10.0% to 70.0%</strong>.",
+      "<strong>Deliberate Reasoning Mode:</strong> Generates explicit <em>Memory \u2192 Scene \u2192 Subtask</em> tokens before action denoising, lifting multi-step sandwich assembly from <strong>10.0% to 70.0%</strong>.",
     ms: "764.5 ms / chunk \u00b7 RTX 5090",
     wPre: 21.86,
     wNtp: 69.54,
@@ -146,10 +146,10 @@ const ROLLOUT_ITEMS = {
   nail_retry: {
     header: "In-Episode Retry \u00b7 20.0% \u2192 93.3%",
     title: "Memory-Based Grasp Recovery at Unseen Heights",
-    desc: "Uses visual history of an initial missed grasp to adjust height and succeed on 93.3% of second attempts.",
+    desc: "Recovers from 11 of 12 initial misses on a white-cloth tabletop at a held-out height, reaching 93.3% within two attempts.",
     prompt: '"Pick up the nail."',
     video: "assets/videos/memory_nail_grasp.mp4",
-    poster: "",
+    poster: "assets/img/posters/poster_nail_retry.png",
   },
   visual_following: {
     header: "Wuji Dexterous Hand \u00b7 55.4%",
@@ -643,9 +643,9 @@ function initSegmentScrubber() {
   let svgPlayDot = null;
 
   const armShort = (arm) => {
-    if (arm === "Left Arm") return "L";
-    if (arm === "Right Arm") return "R";
-    if (arm === "Both Arms") return "L+R";
+    if (arm === "Left Arm" || arm === "Left Hand") return "L";
+    if (arm === "Right Arm" || arm === "Right Hand") return "R";
+    if (arm === "Both Arms" || arm === "Both Hands") return "L+R";
     if (arm === "Single Arm") return "Arm";
     return "";
   };
@@ -916,6 +916,9 @@ function initSegmentScrubber() {
         if (seg.outcome === "success") {
           outPill.textContent = "Outcome: Success \u2713";
           outPill.className = "ge-pill ge-pill--out";
+        } else if (seg.outcome === "slip") {
+          outPill.textContent = "Outcome: Grasp Slip \u21ba";
+          outPill.className = "ge-pill ge-pill--warn";
         } else {
           outPill.textContent = seg.outcome || "Active";
           outPill.className = "ge-pill ge-pill--out-muted";
@@ -947,7 +950,7 @@ function initSegmentScrubber() {
         memEl.textContent = `"${seg.mem}"`;
         memEl.classList.remove("is-empty");
       } else {
-        memEl.textContent = "Empty \u2014 no active manipulation step completed yet.";
+        memEl.textContent = "Empty: no active manipulation step completed yet.";
         memEl.classList.add("is-empty");
       }
     }
@@ -1232,12 +1235,13 @@ function initSegmentScrubber() {
       const btn = document.createElement("button");
       btn.type = "button";
       const isAction = s.type === "action";
+      const stateCls = !isAction ? "ge-seg-btn--nonactive" : s.outcome === "slip" ? "ge-seg-btn--slip" : "ge-seg-btn--action";
       const widthCls = pct < 4 ? " ge-seg-btn--tiny" : pct < 7.5 ? " ge-seg-btn--narrow" : "";
-      btn.className = `ge-seg-btn ${isAction ? "ge-seg-btn--action" : "ge-seg-btn--nonactive"}${widthCls}${idx === currentSegIdx ? " is-active" : ""}`;
+      btn.className = `ge-seg-btn ${stateCls}${widthCls}${idx === currentSegIdx ? " is-active" : ""}`;
       btn.style.width = `${pct.toFixed(4)}%`;
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", idx === currentSegIdx ? "true" : "false");
-      btn.title = `Step ${idx + 1}: ${s.shortLabel} (${s.startSec.toFixed(1)}\u2013${s.endSec.toFixed(1)} s) \u2014 ${s.sub}`;
+      btn.title = `Step ${idx + 1}: ${s.shortLabel} (${s.startSec.toFixed(1)}\u2013${s.endSec.toFixed(1)} s) \u00b7 ${s.sub}`;
       const shortArm = armShort(s.arm);
       const topTxt = pct < 7.5 ? `${idx + 1}` : shortArm ? `${idx + 1} \u00b7 ${shortArm}` : `${idx + 1}`;
       const lblTxt = s.shortLabel === "Transition" && pct < 14 ? "Trans." : s.shortLabel;
@@ -1281,9 +1285,11 @@ function initSegmentScrubber() {
 
     if (legendEl) {
       if (found.grippers.bimanual) {
+        const lName = found.grippers.leftLabel || "Left Gripper";
+        const rName = found.grippers.rightLabel || "Right Gripper";
         legendEl.innerHTML =
-          '<span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--l"></i>Left Gripper</span>' +
-          '<span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--r"></i>Right Gripper</span>' +
+          `<span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--l"></i>${lName}</span>` +
+          `<span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--r"></i>${rName}</span>` +
           '<span class="ge-leg-item ge-leg-item--axis">&uparrow; Open / &downarrow; Close</span>';
       } else {
         legendEl.innerHTML =
@@ -2008,10 +2014,10 @@ function initAttentionMaskBoard() {
 
   const getInfActNote = () => {
     if (state.text && state.images) {
-      return "<strong>Inference &middot; Action Expert Queries:</strong> Reuses cached VLM K/V (<strong>Context + Text + Images</strong>) across Euler ODE steps (&tau;: 1 &rarr; 0) with bidirectional chunk attention—matching IDM training.";
+      return "<strong>Inference &middot; Action Expert Queries:</strong> Reuses cached VLM K/V (<strong>Context + Text + Images</strong>) across Euler ODE steps (&tau;: 1 &rarr; 0) with bidirectional chunk attention, matching IDM training.";
     }
     if (state.text && !state.images) {
-      return "<strong>Inference &middot; Action Expert Queries (Action-First):</strong> Future images omitted; reuses cached <strong>Context + Text</strong> K/V across Euler ODE steps (&tau;: 1 &rarr; 0)—matching FDM training's visible context.";
+      return "<strong>Inference &middot; Action Expert Queries (Action-First):</strong> Future images omitted; reuses cached <strong>Context + Text</strong> K/V across Euler ODE steps (&tau;: 1 &rarr; 0), matching FDM training's visible context.";
     }
     if (!state.text && state.images) {
       return "<strong>Inference &middot; Action Expert Queries (Visual Foresight):</strong> Text omitted; conditions continuous flow denoising on cached <strong>Context + Future Image</strong> K/V and bidirectional chunk attention.";

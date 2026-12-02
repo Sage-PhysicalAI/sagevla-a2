@@ -368,7 +368,7 @@ a:hover {
 }
 
 .doc-title {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 
 .doc-title__brand {
@@ -404,116 +404,30 @@ a:hover {
   color: var(--accent);
 }
 
-/* Clean Left-Aligned Academic Document Author Block (3 balanced rows) */
-.doc-authors {
-  margin: 0 0 22px;
-  max-width: 910px;
-}
-
-.doc-authors__list {
-  margin: 0;
+/* Hero One-Sentence Standfirst Deck */
+.doc-deck {
+  margin: 0 0 13px;
+  max-width: 900px;
   font-family: var(--font-body);
   font-optical-sizing: auto;
   font-size: 16.5px;
   font-weight: 400;
-  line-height: 1.76;
-  letter-spacing: -0.008em;
-  color: #1e1d1a;
+  line-height: 1.56;
+  letter-spacing: -0.01em;
+  color: #2d2b27;
+  text-wrap: pretty;
 }
 
-.hero-author {
-  display: inline;
-  white-space: nowrap;
-  margin-right: 3px;
-  transition: color 0.14s ease;
-}
-
-.hero-author:last-child {
-  margin-right: 0;
-}
-
-.hero-author:hover {
-  color: var(--accent);
-}
-
-.doc-authors sup {
-  color: #1a1916;
-  font-weight: 700;
-  line-height: 0;
-  vertical-align: baseline;
-  position: relative;
-}
-
-.doc-authors__list .fn-dag {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 13.5px;
-  top: -0.34em;
-  margin-left: 1.5px;
-}
-
-.doc-authors__list .fn-star {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 15.8px;
-  top: -0.18em;
-  margin-left: 1px;
-}
-
-.doc-authors__list .fn-corr {
-  font-family: "Apple Symbols", "Segoe UI Symbol", "Cambria Math", Georgia, serif;
-  font-size: 14.8px;
-  top: -0.30em;
-  margin-left: 1.5px;
-  -webkit-text-stroke: 0.25px currentColor;
-}
-
-.doc-authors__affil {
-  margin: 11px 0 0;
+/* Clean Left-Aligned Team Byline */
+.doc-byline-team {
+  margin: 0 0 22px;
   font-family: var(--font-body);
   font-optical-sizing: auto;
-  font-size: 15px;
+  font-size: 14.6px;
   font-weight: 400;
   line-height: 1.5;
-  letter-spacing: -0.006em;
-  color: #46433c;
-}
-
-.doc-authors__notes {
-  margin: 5px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 22px;
-  font-family: var(--font-body);
-  font-optical-sizing: auto;
-  font-size: 13.8px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #5c5850;
-}
-
-.doc-authors__notes sup {
-  color: #2b2924;
-  margin-left: 0;
-  margin-right: 3px;
-}
-
-.doc-authors__notes .fn-dag {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 12.8px;
-  top: -0.24em;
-}
-
-.doc-authors__notes .fn-star {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 15.2px;
-  top: -0.08em;
-}
-
-.doc-authors__notes .fn-corr {
-  font-family: "Apple Symbols", "Segoe UI Symbol", "Cambria Math", Georgia, serif;
-  font-size: 14.2px;
-  top: -0.20em;
-  -webkit-text-stroke: 0.25px currentColor;
+  letter-spacing: -0.004em;
+  color: #5e5a52;
 }
 
 /* Tactile Flagship Resource Bar */
@@ -521,7 +435,7 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .act-link {
@@ -970,26 +884,11 @@ a:hover {
   color: var(--ink);
 }
 
-/* Standalone Editorial Standfirst below Overview Video */
-.doc-deck {
-  margin: 30px 0 26px;
-  max-width: 790px;
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  font-variation-settings: "opsz" 36;
-  font-size: 21.5px;
-  font-weight: 380;
-  line-height: 1.54;
-  letter-spacing: -0.014em;
-  color: #201f1b;
-  text-wrap: pretty;
-}
-
 /* 4-Column Architectural Key-Findings Ledger */
 .ledger-metrics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin-top: 0;
+  margin-top: 28px;
   border: 1px solid var(--rule);
   border-top: 1.5px solid var(--ink);
   background: var(--surface);
@@ -2208,6 +2107,12 @@ a:hover {
   color: #2f5536;
 }
 
+.ge-pill--warn {
+  background: #fbf0eb;
+  border-color: #e3bfb2;
+  color: #8a3d27;
+}
+
 .ge-pill--out-muted {
   background: #f3f1ec;
   border-color: #ddd8cd;
@@ -2281,14 +2186,10 @@ a:hover {
 }
 
 .ge-action-cap__lbl {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 9.8px;
+  font-family: var(--font-sans);
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--ink-muted);
-  margin-bottom: 2px;
 }
 
 .ge-action-cap__txt {
@@ -2382,6 +2283,11 @@ a:hover {
 
 .ge-seg-btn--action {
   background: #eef3f7;
+}
+
+.ge-seg-btn--slip {
+  background: #faf0ec;
+  color: #6b3322;
 }
 
 .ge-seg-btn--nonactive {
@@ -3847,21 +3753,12 @@ body.release-preview .draft-only {
   .doc-title__br {
     display: none;
   }
-  .doc-authors__list {
-    font-size: 15px;
-    line-height: 1.66;
-  }
-  .doc-authors__affil {
+  .doc-byline-team {
     font-size: 13.8px;
   }
-  .doc-authors__notes {
-    font-size: 12.8px;
-    gap: 4px 14px;
-  }
   .doc-deck {
-    margin: 24px 0 22px;
-    font-size: 18.5px;
-    line-height: 1.52;
+    font-size: 15.8px;
+    line-height: 1.56;
   }
   .quad-grid,
   .ledger-metrics,
