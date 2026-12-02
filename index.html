@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InternVLA-A2: Towards Zero-Shot Instruction Following</title>
+  <title>SageVLA-A2: Towards Zero-Shot Instruction Following with Autoregressive Context Reasoning</title>
   <link
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23151513'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='600' font-size='28' fill='%23ffffff'%3EA2%3C/text%3E%3C/svg%3E"
   />
   <meta
     name="description"
-    content="InternVLA-A2: An any-to-any embodied foundation model unifying long-horizon visual memory, grounded language reasoning, bidirectional visual dynamics, and continuous flow-matching control."
+    content="SageVLA-A2: An any-to-any embodied foundation model unifying long-horizon visual memory, grounded language reasoning, bidirectional visual dynamics, and continuous flow-matching control."
   />
 
   <!-- Non-blocking editorial web typography (instant fallback if offline) -->
@@ -23,7 +23,7 @@
     onload="this.media='all'"
   />
 
-  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/style.css?v=10" />
 </head>
 <body>
   <div class="monograph-shell" id="top">
@@ -32,7 +32,7 @@
          =================================================================== -->
     <aside class="index-rail" aria-label="Document index">
       <a href="#top" class="rail-brand">
-        <span class="rail-brand__name">InternVLA<span class="rail-brand__accent">-A2</span></span>
+        <span class="rail-brand__name">SageVLA<span class="rail-brand__accent">-A2</span></span>
       </a>
 
       <nav>
@@ -125,24 +125,46 @@
         </div>
 
         <h1 class="doc-title">
-          <span class="doc-title__brand">InternVLA<span class="doc-title__ver">-A2</span></span>
+          <span class="doc-title__brand">SageVLA<span class="doc-title__ver">-A2</span></span>
           <span class="doc-title__sub">
-            Towards <em>Zero-Shot</em> Instruction Following
+            Towards <em>Zero-Shot</em> Instruction Following<br class="doc-title__br" />
+            with Autoregressive Context Reasoning
           </span>
         </h1>
 
-        <p class="doc-deck">
-          An any-to-any embodied foundation model unifying long-horizon visual
-          memory, grounded language reasoning, bidirectional world foresight,
-          and continuous flow-matching control for zero-shot real-robot execution.
-        </p>
-
-        <div class="doc-authors draft-only">
-          <span>Author One*</span>
-          <span>Author Two*</span>
-          <span>Author Three</span>
-          <span>Author Four</span>
-          <span class="doc-authors__tag">Authors TBD</span>
+        <div class="doc-authors" id="contributors" aria-label="Authors and affiliation">
+          <p class="doc-authors__list">
+            <span class="hero-author">Haoxiang Ma<sup class="fn-dag">&dagger;</sup>,</span>
+            <span class="hero-author">Jiahao Jiang<sup class="fn-star">*</sup>,</span>
+            <span class="hero-author">Liqun He<sup class="fn-star">*</sup>,</span>
+            <span class="hero-author">Xiaoxu Xu<sup class="fn-star">*</sup>,</span>
+            <span class="hero-author">Yuxiang Zhou<sup class="fn-star">*</sup>,</span>
+            <span class="hero-author">Ziyan He<sup class="fn-star">*</sup>,</span>
+            <span class="hero-author">Jiafei Cao<sup class="fn-star">*</sup>,</span>
+            <span class="hero-author">Jiaqi Peng,</span>
+            <span class="hero-author">Hangxu Liu,</span>
+            <span class="hero-author">Guosheng Li,</span>
+            <span class="hero-author">Zhaxizhuoma,</span>
+            <span class="hero-author">Hongtao Zhang,</span>
+            <span class="hero-author">Yili Tang,</span>
+            <span class="hero-author">Yunsong Zhou,</span>
+            <span class="hero-author">Yang Tian,</span>
+            <span class="hero-author">Junhao Cai,</span>
+            <span class="hero-author">Yangkun Zhu,</span>
+            <span class="hero-author">Yuan Gao,</span>
+            <span class="hero-author">Xing Gao,</span>
+            <span class="hero-author">Dongzhan Zhou,</span>
+            <span class="hero-author">Ming Zhou,</span>
+            <span class="hero-author">Chunhua Shen,</span>
+            <span class="hero-author">Yao Mu,</span>
+            <span class="hero-author">Weinan Zhang<sup class="fn-corr">&#9838;</sup></span>
+          </p>
+          <p class="doc-authors__affil">Physical Intelligence Team, Shanghai AI Laboratory</p>
+          <p class="doc-authors__notes">
+            <span><sup class="fn-dag">&dagger;</sup>Project lead</span>
+            <span><sup class="fn-star">*</sup>Core contributor</span>
+            <span><sup class="fn-corr">&#9838;</sup>Corresponding author</span>
+          </p>
         </div>
 
         <div class="action-bar">
@@ -168,7 +190,14 @@
             rel="noopener noreferrer"
             class="act-link"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M8.5 14.2c.9 1.4 2.1 2.1 3.5 2.1s2.6-.7 3.5-2.1" stroke-linecap="round"/></svg>
+            <img
+              src="assets/img/huggingface.svg"
+              alt=""
+              width="16"
+              height="15"
+              aria-hidden="true"
+              style="display:block;flex-shrink:0;"
+            />
             <span>Checkpoints</span>
           </a>
 
@@ -211,6 +240,13 @@
             </div>
           </div>
         </div>
+
+        <!-- Standalone Editorial Standfirst -->
+        <p class="doc-deck">
+          An any-to-any embodied foundation model unifying long-horizon visual
+          memory, grounded language reasoning, bidirectional world foresight,
+          and continuous flow-matching control for zero-shot real-robot execution.
+        </p>
 
         <!-- 4 Architectural Headline Metrics -->
         <div class="ledger-metrics">
@@ -268,12 +304,12 @@
           snippet to predict only a short action chunk. Task progress, physical
           dynamics, failed attempts, and visual consequences are discarded,
           confining supervision to a sparse, single-modality motor target.
-          <strong>InternVLA-A2</strong> redesigns both the input context and
+          <strong>SageVLA-A2</strong> redesigns both the input context and
           prediction targets around a unified embodied sequence.
         </p>
 
         <!-- Visual & Editorial Paradigm Comparison Board -->
-        <div class="paradigm-board" role="region" aria-label="Paradigm comparison between conventional VLA/WAM and InternVLA-A2">
+        <div class="paradigm-board" role="region" aria-label="Paradigm comparison between conventional VLA/WAM and SageVLA-A2">
           <div class="paradigm-head">
             <div class="paradigm-head__axis">
               <span class="paradigm-axis-label">Dimension</span>
@@ -306,7 +342,7 @@
             </div>
 
             <div class="paradigm-head__ours">
-              <div class="paradigm-head__title paradigm-head__title--ours">InternVLA-A2</div>
+              <div class="paradigm-head__title paradigm-head__title--ours">SageVLA-A2</div>
               <svg class="paradigm-mini-svg" viewBox="0 0 384 40" aria-hidden="true">
                 <defs>
                   <marker id="pm-arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
@@ -398,11 +434,12 @@
         </div>
 
         <p class="prose">
-          We evaluate a single pretrained InternVLA-A2 checkpoint directly on
+          We evaluate a single pretrained SageVLA-A2 checkpoint directly on
           real dual-arm and dexterous platforms across unseen natural-language
           instructions, human-video recipe demonstrations, and in-episode
           memory-guided grasp recovery—followed by specialist post-training on
-          deformable cable topology and quantitative wet-lab glassware handling.
+          deformable cable untangling, multi-stage MOF reaction setup, and
+          dexterous bottle uncapping.
         </p>
 
 
@@ -421,7 +458,6 @@
         <div class="platform-pair">
           <div class="platform-card">
             <div class="platform-card__img" data-zoom>
-              <span class="m-figure__hint">Click to enlarge</span>
               <img src="assets/img/posters/platform_arx_acone.png" alt="ARX-ACONE bimanual tabletop manipulation platform" />
             </div>
             <div class="platform-card__info">
@@ -435,7 +471,6 @@
 
           <div class="platform-card">
             <div class="platform-card__img" data-zoom>
-              <span class="m-figure__hint">Click to enlarge</span>
               <img src="assets/img/posters/platform_arx_lift2.png" alt="ARX-LIFT2 bimanual mobile lift manipulation platform" />
             </div>
             <div class="platform-card__info">
@@ -500,7 +535,7 @@
             <div class="instrument__bar">
               <div class="inline-tabs" role="group" aria-label="Toggle zero-shot model series">
                 <button type="button" class="itab is-active" data-zfilter="ours">
-                  <span class="itab-swatch" style="background: #2c5570;"></span>InternVLA-A2
+                  <span class="itab-swatch" style="background: #2c5570;"></span>SageVLA-A2
                 </button>
                 <button type="button" class="itab is-active" data-zfilter="noreason">
                   <span class="itab-swatch" style="background: #7c9eb5;"></span>w/o Reasoning
@@ -551,7 +586,7 @@
                     Task Score (%)
                   </text>
 
-                  <!-- Series 1: InternVLA-A2 (Ours) -->
+                  <!-- Series 1: SageVLA-A2 (Ours) -->
                   <g class="zchart-series" data-zrow="ours">
                     <rect x="85" y="50.5" width="30" height="161.5" rx="2.5" fill="#2c5570" stroke="#1e3d52" stroke-width="1" />
                     <text x="100" y="44" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.5" font-weight="700" fill="#181613">85.0</text>
@@ -629,7 +664,7 @@
 
                 <div class="zchart-foot">
                   <span>
-                    <strong>4-Task Mean:</strong> InternVLA-A2 <strong>80.7%</strong>
+                    <strong>4-Task Mean:</strong> SageVLA-A2 <strong>80.7%</strong>
                     &nbsp;&middot;&nbsp; w/o Reasoning 54.3%
                     &nbsp;&middot;&nbsp; &pi;<sub>0.5</sub> 40.9%
                     &nbsp;&middot;&nbsp; OpenWAM 16.1%
@@ -641,7 +676,7 @@
           <figcaption class="m-caption">
             <strong>Figure 1 &middot; Zero-Shot Real-Robot Evaluation.</strong>
             Evaluated over 15 unseen trials per task (21 trials across 7
-            objects &times; 3 layouts for Object Picking), InternVLA-A2
+            objects &times; 3 layouts for Object Picking), SageVLA-A2
             outperforms both &pi;<sub>0.5</sub> and OpenWAM across all four
             tasks; explicit text reasoning proves decisive for cluttered target
             identification (85.7% vs. 47.6%) and multi-step sandwich assembly
@@ -657,7 +692,7 @@
           fillings to select and in what order—achieving <strong>55.4% (36/65)</strong>
           on seen recipes and <strong>33.3% (5/15)</strong> on held-out single-filling
           recipes. Second, when picking up a nail at heights unseen during
-          demonstrations or DAgger, InternVLA-A2 uses the visual history of an
+          demonstrations or DAgger, SageVLA-A2 uses the visual history of an
           initial miss to recover on <strong>93.3%</strong> of second attempts.
         </p>
 
@@ -665,7 +700,6 @@
           <div class="m-figure__frame m-figure__frame--svg">
             <div class="vf-composite">
               <div class="vf-composite__demo" data-zoom>
-                <span class="m-figure__hint">Click to enlarge</span>
                 <img
                   src="assets/figures/visual-following-demo.png"
                   alt="Human demonstration vs. Wuji dexterous hand sandwich execution"
@@ -751,7 +785,7 @@
                 <td class="num">+26.6%</td>
               </tr>
               <tr class="row-ours">
-                <td>InternVLA-A2 (Ours)</td>
+                <td>SageVLA-A2 (Ours)</td>
                 <td class="num"><span class="cell-best">20.0%</span></td>
                 <td class="num"><span class="cell-best">93.3%</span></td>
                 <td class="num"><span class="cell-gain">+73.3%</span></td>
@@ -767,18 +801,19 @@
 
         <h3 id="fine-tuning" class="sub-heading">Task-Specific Fine-Tuning</h3>
         <p class="prose">
-          For specialist domains requiring topology tracking or sub-millimeter
-          laboratory precision, we fine-tune InternVLA-A2 on deformable data
-          cable untangling, multi-stage metal–organic framework (MOF) reaction
-          setup, and high-DoF Wuji dexterous-hand manipulation.
-          <span class="draft-only">Quantitative completion rates and separation times will be updated upon final evaluation lock.</span>
+          To evaluate transfer beyond zero-shot deployment, we fine-tune
+          SageVLA-A2 on three specialized real-world tasks: deformable
+          <strong>cable untangling</strong> (exploratory strategy switching
+          under complex entanglements), long-horizon <strong>MOF reaction
+          setup</strong> (multi-stage laboratory precision), and
+          <strong>bottle uncapping</strong> on the Wuji dexterous hand—an
+          embodiment morphology completely unseen during pre-training.
         </p>
 
         <figure class="m-figure">
           <div class="ft-triptych">
             <div class="ft-card">
               <div class="ft-card__media" data-zoom>
-                <span class="m-figure__hint">Click to enlarge</span>
                 <img
                   src="assets/img/posters/poster_cable_untangle.png"
                   alt="ARX dual-arm robot untangling intertwined black and white data cables"
@@ -786,16 +821,15 @@
               </div>
               <div class="ft-card__meta">
                 <div class="ft-card__top">
-                  <span class="ft-card__title">Separate Tangled Cables</span>
-                  <span class="cell-pending">Pending</span>
+                  <span class="ft-card__title">Cable Untangling</span>
+                  <span class="cell-gain">80.0% SR</span>
                 </div>
-                <span class="ft-card__sub">ARX Dual-Arm</span>
+                <span class="ft-card__sub">ARX Dual-Arm &middot; 152 s mean time</span>
               </div>
             </div>
 
             <div class="ft-card">
               <div class="ft-card__media" data-zoom>
-                <span class="m-figure__hint">Click to enlarge</span>
                 <img
                   src="assets/img/posters/poster_mof_reaction.png"
                   alt="Dual-arm laboratory setup for MOF chemical reaction"
@@ -803,36 +837,154 @@
               </div>
               <div class="ft-card__meta">
                 <div class="ft-card__top">
-                  <span class="ft-card__title">Set Up a MOF Reaction</span>
-                  <span class="cell-pending">Pending</span>
+                  <span class="ft-card__title">MOF Reaction Setup</span>
+                  <span class="cell-gain">70.0% SR</span>
                 </div>
-                <span class="ft-card__sub">Dual-Arm Wet-Lab</span>
+                <span class="ft-card__sub">Dual-Arm Wet-Lab &middot; 90.0% progress</span>
               </div>
             </div>
 
             <div class="ft-card">
-              <div class="ft-card__media ft-card__media--pending" data-ft-auto="assets/img/posters/poster_ft_wuji.png">
-                <img src="" alt="Wuji dexterous hand specialist manipulation" />
-                <div class="ft-pending-slate">
-                  <span class="ft-pending-slate__name">Wuji Dexterous Hand</span>
-                  <span class="ft-pending-slate__sub">Visual coming soon</span>
-                  <span class="ft-pending-slate__note draft-only">assets/img/posters/poster_ft_wuji.png</span>
-                </div>
+              <div class="ft-card__media" data-zoom>
+                <img
+                  src="assets/img/posters/poster_bottle_uncap.png"
+                  alt="Wuji dexterous hand uncapping a glass reagent bottle"
+                />
               </div>
               <div class="ft-card__meta">
                 <div class="ft-card__top">
-                  <span class="ft-card__title">Dexterous Manipulation</span>
-                  <span class="cell-pending">Pending</span>
+                  <span class="ft-card__title">Bottle Uncapping</span>
+                  <span class="cell-gain">100.0% SR</span>
                 </div>
-                <span class="ft-card__sub">Wuji Dexterous Hand</span>
+                <span class="ft-card__sub">Wuji Dexterous Hand &middot; Unseen hand</span>
               </div>
             </div>
           </div>
+
+          <!-- Harmonized Native Vector Quantitative Results (Success Rate, Time, Progress) -->
+          <div class="ft-results-card">
+            <svg
+              class="m-fig-svg"
+              viewBox="0 0 860 202"
+              role="img"
+              aria-label="Task-specific fine-tuning results: success rate, mean completion time, and stage progress rate across Cable Untangling, MOF Reaction Setup, and Bottle Uncapping"
+            >
+              <!-- Shared Legend -->
+              <g transform="translate(278, 1)">
+                <rect x="0" y="2" width="11" height="11" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+                <text x="16" y="11.5" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#181613">SageVLA-A2</text>
+
+                <rect x="108" y="2" width="11" height="11" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+                <text x="124" y="11.5" font-family="Newsreader, Georgia, serif" font-size="12" fill="#383733">&pi;<tspan dy="2.5" font-size="8.5">0.5</tspan></text>
+
+                <rect x="174" y="2" width="11" height="11" rx="2" fill="#e5e1d8" stroke="#bab4a8" stroke-width="0.9" />
+                <text x="190" y="11.5" font-family="Inter, sans-serif" font-size="11" fill="#4f4b43">OpenWAM</text>
+              </g>
+
+              <!-- =========================================================
+                   PANEL A: SUCCESS RATE (%) [x = 38 .. 408]
+                   ========================================================= -->
+              <text x="223" y="29" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="#181613">
+                Success rate (%)
+              </text>
+              <line x1="38" y1="52" x2="408" y2="52" stroke="#ece8df" stroke-width="1" />
+              <text x="31" y="55.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#706e67">100</text>
+              <line x1="38" y1="103" x2="408" y2="103" stroke="#ece8df" stroke-width="1" stroke-dasharray="3 3" />
+              <text x="31" y="106.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#8a857c">50</text>
+              <line x1="38" y1="154" x2="38" y2="52" stroke="#9e988d" stroke-width="1.05" />
+              <line x1="38" y1="154" x2="408" y2="154" stroke="#6f6a61" stroke-width="1.15" />
+              <text x="31" y="157.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#706e67">0</text>
+
+              <!-- Cable Untangling: 80.0 / 46.7 / 46.7 -->
+              <rect x="62" y="72.4" width="23" height="81.6" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+              <text x="73.5" y="66.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" font-weight="700" fill="#181613">80.0</text>
+              <rect x="89" y="106.4" width="23" height="47.6" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+              <text x="100.5" y="100.8" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#4a453d">46.7</text>
+              <rect x="116" y="106.4" width="23" height="47.6" rx="2" fill="#e5e1d8" stroke="#bab4a8" stroke-width="0.9" />
+              <text x="127.5" y="100.8" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#5e5b54">46.7</text>
+              <text x="100.5" y="173" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="600" fill="#181613">Cable untangling</text>
+
+              <!-- MOF Reaction Setup: 70.0 / 60.0 -->
+              <rect x="206" y="82.6" width="24" height="71.4" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+              <text x="218" y="76.8" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" font-weight="700" fill="#181613">70.0</text>
+              <rect x="234" y="92.8" width="24" height="61.2" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+              <text x="246" y="87" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#4a453d">60.0</text>
+              <text x="232" y="173" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="600" fill="#181613">MOF setup</text>
+
+              <!-- Bottle Uncapping: 100.0 / 0.0 -->
+              <rect x="326" y="52.0" width="24" height="102.0" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+              <text x="338" y="46.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" font-weight="700" fill="#181613">100.0</text>
+              <rect x="354" y="152.2" width="24" height="1.8" rx="1" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+              <text x="366" y="147.2" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10" fill="#6e6a61">0.0</text>
+              <text x="352" y="173" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="600" fill="#181613">Bottle uncapping</text>
+
+              <!-- Divider 1 -->
+              <line x1="428" y1="30" x2="428" y2="182" stroke="#e2ddd3" stroke-width="1" />
+
+              <!-- =========================================================
+                   PANEL B: MEAN TIME TO SUCCESS (s) [x = 472 .. 604]
+                   ========================================================= -->
+              <text x="538" y="29" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="#181613">
+                Mean time (s) &darr;
+              </text>
+              <line x1="472" y1="52" x2="604" y2="52" stroke="#ece8df" stroke-width="1" />
+              <text x="465" y="55.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#706e67">300</text>
+              <line x1="472" y1="103" x2="604" y2="103" stroke="#ece8df" stroke-width="1" stroke-dasharray="3 3" />
+              <text x="465" y="106.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#8a857c">150</text>
+              <line x1="472" y1="154" x2="472" y2="52" stroke="#9e988d" stroke-width="1.05" />
+              <line x1="472" y1="154" x2="604" y2="154" stroke="#6f6a61" stroke-width="1.15" />
+              <text x="465" y="157.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#706e67">0</text>
+
+              <!-- Cable Untangling Time: 152 / 206 / 234 -->
+              <rect x="499" y="102.3" width="23" height="51.7" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+              <text x="510.5" y="96.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" font-weight="700" fill="#181613">152</text>
+              <rect x="526" y="84.0" width="23" height="70.0" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+              <text x="537.5" y="78.2" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#4a453d">206</text>
+              <rect x="553" y="74.4" width="23" height="79.6" rx="2" fill="#e5e1d8" stroke="#bab4a8" stroke-width="0.9" />
+              <text x="564.5" y="68.8" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#5e5b54">234</text>
+              <text x="538" y="173" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="600" fill="#181613">Cable untangling</text>
+
+              <!-- Divider 2 -->
+              <line x1="624" y1="30" x2="624" y2="182" stroke="#e2ddd3" stroke-width="1" />
+
+              <!-- =========================================================
+                   PANEL C: PROGRESS RATE (%) [x = 660 .. 846]
+                   ========================================================= -->
+              <text x="753" y="29" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="#181613">
+                Progress rate (%)
+              </text>
+              <line x1="660" y1="52" x2="846" y2="52" stroke="#ece8df" stroke-width="1" />
+              <text x="653" y="55.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#706e67">100</text>
+              <line x1="660" y1="103" x2="846" y2="103" stroke="#ece8df" stroke-width="1" stroke-dasharray="3 3" />
+              <text x="653" y="106.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#8a857c">50</text>
+              <line x1="660" y1="154" x2="660" y2="52" stroke="#9e988d" stroke-width="1.05" />
+              <line x1="660" y1="154" x2="846" y2="154" stroke="#6f6a61" stroke-width="1.15" />
+              <text x="653" y="157.5" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#706e67">0</text>
+
+              <!-- MOF Progress: 90.0 / 86.7 -->
+              <rect x="682" y="62.2" width="24" height="91.8" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+              <text x="694" y="56.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" font-weight="700" fill="#181613">90.0</text>
+              <rect x="710" y="65.6" width="24" height="88.4" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+              <text x="722" y="60.0" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#4a453d">86.7</text>
+              <text x="708" y="173" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="600" fill="#181613">MOF setup</text>
+
+              <!-- Bottle Uncapping Progress: 100.0 / 30.0 -->
+              <rect x="772" y="52.0" width="24" height="102.0" rx="2" fill="#2c5570" stroke="#1e3d52" stroke-width="0.9" />
+              <text x="784" y="46.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" font-weight="700" fill="#181613">100.0</text>
+              <rect x="800" y="123.4" width="24" height="30.6" rx="2" fill="#dcc0a3" stroke="#b59473" stroke-width="0.9" />
+              <text x="812" y="117.8" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.2" fill="#4a453d">30.0</text>
+              <text x="798" y="173" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" font-weight="600" fill="#181613">Bottle uncapping</text>
+            </svg>
+          </div>
+
           <figcaption class="m-caption">
-            <strong>Figure 3 &middot; Specialist Post-Training Tasks.</strong>
-            Separating intertwined black and white data cables across sequential
-            pulls, handling laboratory glassware for MOF synthesis, and high-DoF
-            Wuji dexterous-hand manipulation.
+            <strong>Figure 3 &middot; Task-Specific Fine-Tuning Across Three Real-World Tasks.</strong>
+            Top: Evaluation setups for deformable cable untangling, multi-stage
+            MOF reaction setup, and Wuji dexterous bottle uncapping. Bottom:
+            SageVLA-A2 consistently leads in success rate, untangles cables
+            markedly faster by switching separation strategies after failed
+            pulls (152 s vs. 206–234 s), and transfers cleanly to the unseen
+            dexterous hand (100.0% SR).
           </figcaption>
         </figure>
 
@@ -873,7 +1025,7 @@
                 <span class="rollout-group__name">Fine-Tuning</span>
                 <button type="button" class="r-chip" data-ro-key="cable_untangle">Cable Untangling</button>
                 <button type="button" class="r-chip" data-ro-key="mof_reaction">MOF Reaction Setup</button>
-                <button type="button" class="r-chip" data-ro-key="wuji_hand">Wuji Dexterous Hand</button>
+                <button type="button" class="r-chip" data-ro-key="wuji_hand">Bottle Uncapping</button>
               </div>
             </div>
 
@@ -932,7 +1084,7 @@
           prediction to an external video diffusion model or partitioning
           modalities across separate experts—making it difficult to share
           representations under one objective. Inspired by native unified
-          multimodal models, InternVLA-A2 places text, discrete images, and
+          multimodal models, SageVLA-A2 places text, discrete images, and
           discrete actions into a <strong>single autoregressive token vocabulary</strong>
           modeled by a <strong>Qwen3.5-4B</strong> backbone, paired with a
           lightweight <strong>825M flow-matching action expert</strong>.
@@ -966,7 +1118,7 @@
                 class="arch-clean__svg"
                 viewBox="0 0 920 492"
                 role="img"
-                aria-label="Mixture-of-Transformers Architecture of InternVLA-A2"
+                aria-label="Mixture-of-Transformers Architecture of SageVLA-A2"
               >
                 <defs>
                   <marker id="acad-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -1321,7 +1473,7 @@
           </div>
 
           <figcaption class="m-caption">
-            <strong>Figure 4 &middot; Architecture of InternVLA-A2.</strong>
+            <strong>Figure 4 &middot; Architecture of SageVLA-A2.</strong>
             A shared Qwen3.5-4B VLM models textual reasoning (<em>Memory &rarr; Scene Caption &rarr; Subtask</em>),
             future images, and discrete actions conditioned on visual context,
             task specification, and the current observation—supporting both
@@ -1358,7 +1510,6 @@
 
         <figure class="m-figure">
           <div class="m-figure__frame" data-zoom>
-            <span class="m-figure__hint">Click to enlarge</span>
             <img
               src="assets/figures/sequence.png"
               alt="Concrete embodied sequence from a beef sandwich demonstration"
@@ -1371,6 +1522,31 @@
             instruction, and robot state. Bottom: The same demonstration step
             formatted in action-first (FDM) and future-first (IDM) generation
             orders after explicit text reasoning.
+          </figcaption>
+        </figure>
+
+        <p class="prose">
+          Conditioned on visual history, language instruction, and the current
+          observation at step <em>t</em>, a single pretrained SageVLA-A2
+          checkpoint can also decode future frames at <em>t + H</em> directly in
+          future-first (IDM) mode—capturing rigid and deformable dynamics on
+          in-domain platforms as well as plausible zero-shot task progress
+          across unseen tasks, embodiments, and environments.
+        </p>
+
+        <figure class="m-figure">
+          <div class="m-figure__frame" data-zoom>
+            <img
+              src="assets/figures/future_image_vis.png"
+              alt="In-domain and out-of-domain zero-shot future-image generation from SageVLA-A2"
+            />
+          </div>
+          <figcaption class="m-caption">
+            <strong>Figure 6 &middot; In-Domain and Zero-Shot Future-Image Generation.</strong>
+            Without task-specific fine-tuning, a single pretrained SageVLA-A2
+            model anticipates future observations at <em>t + H</em> across
+            in-domain robot and simulation settings (left) and zero-shot across
+            unseen tasks, embodiments (AlphaBot 2), and environments (right).
           </figcaption>
         </figure>
 
@@ -1661,7 +1837,7 @@
           </div>
 
           <figcaption class="m-caption">
-            <strong>Figure 6 &middot; Attention Masking Across Training and Inference.</strong>
+            <strong>Figure 7 &middot; Attention Masking Across Training and Inference.</strong>
             Colored cells denote visible query-to-key/value connections at
             full-attention layers; crosses (<strong>&times;</strong>) mark teacher-forced FAST action and
             subsequent tokens excluded from the continuous action expert. Both
@@ -1681,7 +1857,7 @@
         </div>
 
         <p class="prose">
-          InternVLA-A2 is pre-trained on <strong>2.1M robot episodes</strong>
+          SageVLA-A2 is pre-trained on <strong>2.1M robot episodes</strong>
           spanning approximately <strong>18,000 hours</strong> (1.7B frames)
           across nine sources—combining synthetic data (InternData-A1) with
           eight real-world robot and handheld UMI corpora (ABC-130k,
@@ -1701,14 +1877,13 @@
 
         <figure class="m-figure">
           <div class="m-figure__frame" data-zoom>
-            <span class="m-figure__hint">Click to enlarge</span>
             <img
               src="assets/figures/data_recipe.png"
-              alt="InternVLA-A2 pretraining data mixture"
+              alt="SageVLA-A2 pretraining data mixture"
               />
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 7 &middot; Pre-Training Data Recipe.</strong> Left:
+            <strong>Figure 8 &middot; Pre-Training Data Recipe.</strong> Left:
             Sampling budget across simulation, real-robot platforms, and
             handheld UMI grippers. Right: Multimodal co-training distribution
             across General QA (637K), Box QA (879K), Point QA (832K), and
@@ -1979,14 +2154,13 @@
 
         <figure class="m-figure">
           <div class="m-figure__frame" data-zoom>
-            <span class="m-figure__hint">Click to enlarge</span>
             <img
               src="assets/figures/language_annotation_pipeline.png"
               alt="Automated state-aware language annotation pipeline"
               />
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 8 &middot; Automated Grounded Language Annotation Pipeline.</strong>
+            <strong>Figure 9 &middot; Automated Grounded Language Annotation Pipeline.</strong>
             (a–b) Proprioceptive gripper transitions anchor crop-free multi-view
             composites. (c) Qwen3.8 segments active manipulation primitives and
             scene snapshots. (d–e) Deterministic schema, semantic, and gripper
@@ -2015,16 +2189,7 @@
                 Lab Reaction <span class="ge-tab-src">ARX-ACONE</span>
               </button>
             </div>
-            <div class="ge-controls" aria-label="Video playback and segment navigation">
-              <button type="button" class="ge-ctrl-btn" id="ge-prev" title="Previous segment" aria-label="Previous segment">&lsaquo;</button>
-              <button type="button" class="ge-ctrl-btn ge-ctrl-btn--play" id="ge-play" title="Play or pause synchronized video" aria-label="Play or pause video">&#9654; Play</button>
-              <button type="button" class="ge-ctrl-btn" id="ge-next" title="Next segment" aria-label="Next segment">&rsaquo;</button>
-              <div class="ge-speed-group" role="group" aria-label="Playback speed">
-                <button type="button" class="ge-speed-btn" data-ge-speed="1">1&times;</button>
-                <button type="button" class="ge-speed-btn is-active" data-ge-speed="2">2&times;</button>
-                <button type="button" class="ge-speed-btn" data-ge-speed="4">4&times;</button>
-              </div>
-            </div>
+            <span class="ge-kbd-hint" aria-hidden="true">Space &middot; &larr;/&rarr; &middot; L</span>
           </div>
 
           <div class="instrument__body ge-body">
@@ -2051,20 +2216,34 @@
                   </span>
                   <span class="ge-sync-tag" id="ge-sync-tag">3-View Sync &middot; 2&times;</span>
                 </div>
-                <div class="ge-visual__frame ge-visual__frame--video" id="ge-video-wrap">
-                  <video
-                    id="ge-video"
-                    class="ge-video"
-                    playsinline
-                    muted
-                    loop
-                    preload="metadata"
-                    poster="assets/img/grounded/beef_sandwich_poster.jpg"
-                    src="assets/videos/grounded/beef_sandwich.mp4"
-                  ></video>
+                <div class="ge-visual__frame ge-visual__frame--video" id="ge-video-wrap" tabindex="0" aria-label="Synchronized robot video player">
+                  <img
+                    id="ge-poster-img"
+                    class="ge-poster-img"
+                    src="assets/img/grounded/beef_sandwich_poster.jpg"
+                    alt="Synchronized three-view robot episode preview"
+                  />
+                  <div class="ge-video-pool" id="ge-video-pool"></div>
+                  <div class="ge-buffer-pill" id="ge-buffer-pill" hidden>
+                    <span class="ge-spinner" aria-hidden="true"></span>
+                    <span id="ge-buffer-text">Loading video&hellip;</span>
+                  </div>
                   <button type="button" class="ge-play-overlay" id="ge-play-overlay" aria-label="Play video">
                     <span class="ge-play-overlay__icon">&#9654;</span>
                   </button>
+                </div>
+                <div class="ge-visual__controls" aria-label="Video playback and segment navigation">
+                  <div class="ge-transport">
+                    <button type="button" class="ge-vbtn" id="ge-prev" title="Previous segment (Left Arrow)" aria-label="Previous segment">&lsaquo;</button>
+                    <button type="button" class="ge-vbtn ge-vbtn--play" id="ge-play" title="Play or pause video (Space)" aria-label="Play or pause video">&#9654; Play</button>
+                    <button type="button" class="ge-vbtn" id="ge-next" title="Next segment (Right Arrow)" aria-label="Next segment">&rsaquo;</button>
+                    <button type="button" class="ge-vbtn ge-vbtn--loop" id="ge-loop-step" aria-pressed="false" title="Loop active segment (L)">&#8635; Step</button>
+                  </div>
+                  <div class="ge-speed-group" role="group" aria-label="Playback speed">
+                    <button type="button" class="ge-speed-btn" data-ge-speed="1">1&times;</button>
+                    <button type="button" class="ge-speed-btn is-active" data-ge-speed="2">2&times;</button>
+                    <button type="button" class="ge-speed-btn" data-ge-speed="4">4&times;</button>
+                  </div>
                 </div>
               </div>
 
@@ -2121,7 +2300,7 @@
             <!-- Synchronized Proportional Timeline & Real Proprioceptive Gripper Trace -->
             <div class="ge-timeline">
               <div class="ge-timeline__head">
-                <span class="ge-timeline__title">Live Synced Segment Partition &amp; Measured Gripper Trace <span class="ge-scrub-hint">(click or drag to scrub)</span></span>
+                <span class="ge-timeline__title">Live Synced Segment Partition &amp; Measured Gripper Trace <span class="ge-scrub-hint">(hover, click, or drag to scrub)</span></span>
                 <div class="ge-legend" id="ge-legend">
                   <span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--l"></i>Left Gripper</span>
                   <span class="ge-leg-item"><i class="ge-leg-swatch ge-leg-swatch--r"></i>Right Gripper</span>
@@ -2131,13 +2310,15 @@
 
               <div class="ge-seg-track" id="ge-seg-track" role="tablist" aria-label="Verified episode segments"></div>
 
-              <div class="ge-grip-wrap">
+              <div class="ge-grip-wrap" id="ge-grip-wrap">
+                <div class="ge-scrub-tip" id="ge-scrub-tip" hidden></div>
                 <svg
                   class="ge-grip-svg"
                   id="ge-grip-svg"
                   viewBox="0 0 820 82"
                   preserveAspectRatio="none"
                   role="slider"
+                  tabindex="0"
                   aria-label="Scrub video along measured proprioceptive gripper opening trace"
                 ></svg>
                 <div class="ge-time-axis" id="ge-time-axis"></div>
@@ -2164,10 +2345,11 @@
         </div>
 
         <p class="prose">
-          We complement real-robot evaluations with five public simulation
-          benchmarks spanning tabletop reasoning, bimanual coordination, mobile
-          manipulation, quantitative wet-lab protocols, and perturbation
-          robustness.
+          We complement real-robot evaluations with three public simulation
+          benchmarks spanning hierarchical tabletop and mobile manipulation
+          (<strong>X2Real</strong>), 42-task bimanual coordination and memory
+          (<strong>RoboDojo</strong>), and quantitative wet-lab protocols
+          (<strong>WET-OP Bench</strong>).
         </p>
 
         <!-- Benchmark Switcher Instrument -->
@@ -2175,9 +2357,8 @@
           <div class="instrument__bar">
             <div class="inline-tabs" role="tablist" aria-label="Simulation benchmarks">
               <button type="button" class="itab is-active" data-sim-key="x2real">X2Real</button>
-              <button type="button" class="itab" data-sim-key="wetop">WET-OP Wet-Lab</button>
               <button type="button" class="itab" data-sim-key="robodojo">RoboDojo</button>
-              <button type="button" class="itab" data-sim-key="libero">LIBERO &amp; LIBERO-Plus</button>
+              <button type="button" class="itab" data-sim-key="wetop">WET-OP Wet-Lab</button>
             </div>
           </div>
 
@@ -2186,7 +2367,7 @@
             <div class="sim-panel" id="sp-x2real">
               <p class="sim-lead">
                 <strong>X2Real Tabletop &amp; Mobile Manipulation (1,640 total episodes):</strong>
-                InternVLA-A2 achieves the highest success rate across Desktop
+                SageVLA-A2 achieves the highest success rate across Desktop
                 Reasoning (68.22%), Desktop Manipulation (<strong>52.33%</strong>,
                 +12.42% over <code>wall-oss-preview</code>), and Mobile
                 Operation (<strong>76.67% SR / 87.67 Score</strong>), with
@@ -2203,7 +2384,7 @@
                       <th class="num">DreamZero</th>
                       <th class="num">&pi;<sub>0.5</sub></th>
                       <th class="num">wall-oss-preview</th>
-                      <th class="num col-ours">InternVLA-A2 (Ours)</th>
+                      <th class="num col-ours">SageVLA-A2 (Ours)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2300,63 +2481,14 @@
               </div>
             </div>
 
-            <!-- Sim 2: WET-OP Bench -->
-            <div class="sim-panel" id="sp-wetop" hidden>
-              <p class="sim-lead">
-                <strong>WET-OP Bench Simulated Wet-Lab (20 Dual-Arm Tasks):</strong>
-                Evaluates quantitative experimental outcomes (such as reaching
-                exact target masses when weighing reagents). Trained for only
-                <strong>60,000 steps</strong> vs. 100,000 for baselines,
-                InternVLA-A2 leads across demonstrated and unseen held-out
-                laboratory protocols.
-              </p>
-              <div class="m-table-wrap" style="margin: 0;">
-                <table class="m-table">
-                  <thead>
-                    <tr>
-                      <th>Method</th>
-                      <th class="num">Demonstrated (14 Tasks)</th>
-                      <th class="num">Zero-Shot Held-Out (6 Tasks)</th>
-                      <th class="num">All Tasks (20 Tasks, SR / Score)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>&pi;<sub>0.5</sub> (100k steps)</td>
-                      <td class="num">25.2 <span class="sub-score">/ 51.1</span></td>
-                      <td class="num">0.0 <span class="sub-score">/ 13.7</span></td>
-                      <td class="num">17.7 <span class="sub-score">/ 39.9</span></td>
-                    </tr>
-                    <tr>
-                      <td>OpenWAM (100k steps)</td>
-                      <td class="num">23.4 <span class="sub-score">/ 55.9</span></td>
-                      <td class="num">0.3 <span class="sub-score">/ 12.7</span></td>
-                      <td class="num">16.5 <span class="sub-score">/ 42.9</span></td>
-                    </tr>
-                    <tr>
-                      <td>InternW0-&Delta; (100k steps)</td>
-                      <td class="num">34.2 <span class="sub-score">/ 60.7</span></td>
-                      <td class="num">0.8 <span class="sub-score">/ 15.5</span></td>
-                      <td class="num">24.2 <span class="sub-score">/ 47.1</span></td>
-                    </tr>
-                    <tr class="row-ours">
-                      <td>InternVLA-A2 (60k steps)</td>
-                      <td class="num"><span class="cell-best">36.6 <span class="sub-score">/ 66.6</span></span></td>
-                      <td class="num"><span class="cell-best">2.5 <span class="sub-score">/ 22.8</span></span></td>
-                      <td class="num"><span class="cell-best">26.4 <span class="sub-score">/ 53.5</span></span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Sim 3: RoboDojo -->
+            <!-- Sim 2: RoboDojo -->
             <div class="sim-panel" id="sp-robodojo" hidden>
               <p class="sim-lead">
                 <strong>RoboDojo 42-Task Bimanual Benchmark:</strong>
-                InternVLA-A2 improves overall success <strong>3.4&times;</strong>
-                over InternVLA-A1.5, surging from 3.56% to
-                <strong>51.33%</strong> on memory-dependent tasks.
+                SageVLA-A2 ranks <strong>#1 on Memory</strong> across all
+                evaluated policies and agents (<strong>58.67% SR / 58.99 Score</strong>)
+                and places <strong>#2 overall</strong> (26.52% / 32.31, a
+                <strong>3.7&times;</strong> gain over InternVLA-A1.5).
               </p>
               <div class="m-table-wrap" style="margin: 0;">
                 <table class="m-table">
@@ -2391,6 +2523,33 @@
                       <td class="num">7.14 <span class="sub-score">/ 11.15</span></td>
                     </tr>
                     <tr>
+                      <td>Xiaomi-Robotics-1</td>
+                      <td class="num">17.00 <span class="sub-score">/ 23.55</span></td>
+                      <td class="num">18.83 <span class="sub-score">/ 26.69</span></td>
+                      <td class="num">23.67 <span class="sub-score">/ 38.39</span></td>
+                      <td class="num">6.56 <span class="sub-score">/ 7.81</span></td>
+                      <td class="num">3.58 <span class="sub-score">/ 3.94</span></td>
+                      <td class="num">13.93 <span class="sub-score">/ 20.07</span></td>
+                    </tr>
+                    <tr>
+                      <td>GalaxeaVLA (G0.5)</td>
+                      <td class="num">12.83 <span class="sub-score">/ 18.46</span></td>
+                      <td class="num">20.42 <span class="sub-score">/ 28.25</span></td>
+                      <td class="num">32.25 <span class="sub-score">/ 44.12</span></td>
+                      <td class="num">7.33 <span class="sub-score">/ 8.61</span></td>
+                      <td class="num">1.58 <span class="sub-score">/ 1.73</span></td>
+                      <td class="num">14.88 <span class="sub-score">/ 20.23</span></td>
+                    </tr>
+                    <tr>
+                      <td>Liber-0</td>
+                      <td class="num">18.61 <span class="sub-score">/ 24.99</span></td>
+                      <td class="num">33.17 <span class="sub-score">/ 38.28</span></td>
+                      <td class="num">33.17 <span class="sub-score">/ 45.98</span></td>
+                      <td class="num">37.33 <span class="sub-score">/ 37.77</span></td>
+                      <td class="num">5.33 <span class="sub-score">/ 6.68</span></td>
+                      <td class="num">25.52 <span class="sub-score">/ 30.74</span></td>
+                    </tr>
+                    <tr>
                       <td>InternW0-&Delta;</td>
                       <td class="num">22.78 <span class="sub-score">/ 30.09</span></td>
                       <td class="num">23.25 <span class="sub-score">/ 31.98</span></td>
@@ -2401,132 +2560,79 @@
                     </tr>
                     <tr>
                       <td>VPP2</td>
-                      <td class="num">29.50 <span class="sub-score">/ 36.39</span></td>
+                      <td class="num">29.50 <span class="sub-score">/ <strong>36.39</strong></span></td>
                       <td class="num"><span class="cell-best">35.17 <span class="sub-score">/ 43.03</span></span></td>
                       <td class="num"><span class="cell-best">37.00 <span class="sub-score">/ 56.28</span></span></td>
-                      <td class="num"><span class="cell-best">55.56 <span class="sub-score">/ 56.01</span></span></td>
+                      <td class="num">55.56 <span class="sub-score">/ 56.01</span></td>
                       <td class="num">4.08 <span class="sub-score">/ 4.61</span></td>
                       <td class="num"><span class="cell-best">32.26 <span class="sub-score">/ 39.26</span></span></td>
                     </tr>
-                    <tr class="row-ours">
-                      <td>InternVLA-A2 (Ours)</td>
-                      <td class="num">20.50 <span class="sub-score">/ 28.42</span></td>
-                      <td class="num">23.75 <span class="sub-score">/ 31.26</span></td>
-                      <td class="num">22.25 <span class="sub-score">/ 36.96</span></td>
-                      <td class="num"><strong>51.33</strong> <span class="sub-score">/ 51.70</span></td>
-                      <td class="num">2.25 <span class="sub-score">/ 2.71</span></td>
-                      <td class="num"><strong>24.42</strong> <span class="sub-score">/ 30.21</span></td>
-                    </tr>
                     <tr>
                       <td>GPT-6 Astra (Agent Track)</td>
-                      <td class="num"><span class="cell-best">30.50 <span class="sub-score">/ 33.36</span></span></td>
+                      <td class="num"><span class="cell-best">30.50</span> <span class="sub-score">/ 33.36</span></td>
                       <td class="num">4.00 <span class="sub-score">/ 12.65</span></td>
                       <td class="num">8.25 <span class="sub-score">/ 21.45</span></td>
                       <td class="num">38.67 <span class="sub-score">/ 43.04</span></td>
                       <td class="num"><span class="cell-best">31.00 <span class="sub-score">/ 34.36</span></span></td>
                       <td class="num">22.48 <span class="sub-score">/ 28.97</span></td>
                     </tr>
+                    <tr class="row-ours">
+                      <td>SageVLA-A2 (Ours)</td>
+                      <td class="num">20.78 <span class="sub-score">/ 27.94</span></td>
+                      <td class="num">27.42 <span class="sub-score">/ 34.27</span></td>
+                      <td class="num">23.75 <span class="sub-score">/ 37.78</span></td>
+                      <td class="num"><span class="cell-best">58.67 <span class="sub-score">/ 58.99</span></span></td>
+                      <td class="num">2.00 <span class="sub-score">/ 2.57</span></td>
+                      <td class="num"><strong>26.52</strong> <span class="sub-score">/ <strong>32.31</strong></span></td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Sim 4: LIBERO & LIBERO-Plus -->
-            <div class="sim-panel" id="sp-libero" hidden>
+            <!-- Sim 3: WET-OP Bench -->
+            <div class="sim-panel" id="sp-wetop" hidden>
               <p class="sim-lead">
-                <strong>LIBERO &amp; LIBERO-Plus Perturbation Robustness:</strong>
-                Evaluates single-arm manipulation across Spatial, Object, Goal,
-                and Long suites plus zero-shot retention across seven visual,
-                robot, language, and layout perturbations.
+                <strong>WET-OP Bench Simulated Wet-Lab (20 Dual-Arm Tasks):</strong>
+                Evaluates dual-arm manipulation in scientific wet-lab workflows
+                directly against physical experimental outcomes. SageVLA-A2
+                outperforms all baselines across both demonstrated protocols and
+                held-out zero-shot experimental procedures.
               </p>
               <div class="m-table-wrap" style="margin: 0;">
                 <table class="m-table">
                   <thead>
                     <tr>
                       <th>Method</th>
-                      <th class="num">LIBERO</th>
-                      <th class="num">Cam.</th>
-                      <th class="num">Robot</th>
-                      <th class="num">Lang.</th>
-                      <th class="num">Light</th>
-                      <th class="num">Bg.</th>
-                      <th class="num">Noise</th>
-                      <th class="num">Layout</th>
-                      <th class="num">Plus Avg.</th>
+                      <th class="num">Demonstrated (14 Tasks)</th>
+                      <th class="num">Zero-Shot Held-Out (6 Tasks)</th>
+                      <th class="num">All Tasks (20 Tasks, SR / Score)</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>&pi;<sub>0</sub></td>
-                      <td class="num">94.4</td>
-                      <td class="num">13.8</td>
-                      <td class="num">6.0</td>
-                      <td class="num">58.8</td>
-                      <td class="num">85.0</td>
-                      <td class="num">81.4</td>
-                      <td class="num">79.0</td>
-                      <td class="num">68.9</td>
-                      <td class="num">53.6</td>
-                    </tr>
-                    <tr>
                       <td>&pi;<sub>0.5</sub></td>
-                      <td class="num">96.9</td>
-                      <td class="num">78.4</td>
-                      <td class="num">73.6</td>
-                      <td class="num">80.8</td>
-                      <td class="num">96.2</td>
-                      <td class="num">94.1</td>
-                      <td class="num">89.0</td>
-                      <td class="num">84.5</td>
-                      <td class="num">84.4</td>
+                      <td class="num">25.2 <span class="sub-score">/ 51.1</span></td>
+                      <td class="num">0.0 <span class="sub-score">/ 13.7</span></td>
+                      <td class="num">17.7 <span class="sub-score">/ 39.9</span></td>
                     </tr>
                     <tr>
-                      <td>Cosmos-Policy</td>
-                      <td class="num">&mdash;</td>
-                      <td class="num">75.8</td>
-                      <td class="num">63.3</td>
-                      <td class="num">81.7</td>
-                      <td class="num"><span class="cell-best">96.5</span></td>
-                      <td class="num">88.9</td>
-                      <td class="num">92.7</td>
-                      <td class="num">82.2</td>
-                      <td class="num">82.2</td>
-                    </tr>
-                    <tr>
-                      <td>InternVLA-A1.5</td>
-                      <td class="num"><span class="cell-best">98.9</span></td>
-                      <td class="num">83.1</td>
-                      <td class="num">55.1</td>
-                      <td class="num">86.9</td>
-                      <td class="num">96.4</td>
-                      <td class="num">98.2</td>
-                      <td class="num"><span class="cell-best">95.6</span></td>
-                      <td class="num">85.2</td>
-                      <td class="num">84.8</td>
+                      <td>OpenWAM</td>
+                      <td class="num">23.4 <span class="sub-score">/ 55.9</span></td>
+                      <td class="num">0.3 <span class="sub-score">/ 12.7</span></td>
+                      <td class="num">16.5 <span class="sub-score">/ 42.9</span></td>
                     </tr>
                     <tr>
                       <td>InternW0-&Delta;</td>
-                      <td class="num">&mdash;</td>
-                      <td class="num"><span class="cell-best">90.6</span></td>
-                      <td class="num"><span class="cell-best">91.1</span></td>
-                      <td class="num"><span class="cell-best">92.9</span></td>
-                      <td class="num">95.8</td>
-                      <td class="num"><span class="cell-best">99.4</span></td>
-                      <td class="num">94.0</td>
-                      <td class="num"><span class="cell-best">88.4</span></td>
-                      <td class="num"><span class="cell-best">92.8</span></td>
+                      <td class="num">34.2 <span class="sub-score">/ 60.7</span></td>
+                      <td class="num">0.8 <span class="sub-score">/ 15.5</span></td>
+                      <td class="num">24.2 <span class="sub-score">/ 47.1</span></td>
                     </tr>
                     <tr class="row-ours">
-                      <td>InternVLA-A2 (Ours)</td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
-                      <td class="num"><span class="cell-pending">Pending</span></td>
+                      <td>SageVLA-A2 (Ours)</td>
+                      <td class="num"><span class="cell-best">36.6 <span class="sub-score">/ 66.6</span></span></td>
+                      <td class="num"><span class="cell-best">2.5 <span class="sub-score">/ 22.8</span></span></td>
+                      <td class="num"><span class="cell-best">26.4 <span class="sub-score">/ 53.5</span></span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -2535,14 +2641,16 @@
           </div>
         </div>
 
-        <h3 id="ablations" class="sub-heading">History Pre-Training &amp; External VLM Guidance</h3>
+        <h3 id="ablations" class="sub-heading">Ablations &amp; External VLM Guidance</h3>
         <p class="prose">
-          Targeted ablations verify two architectural properties: first,
-          introducing multi-frame visual history during large-scale pre-training
-          rather than fine-tuning alone yields +17.01% higher success on
-          RMBench; second, because reasoning is expressed in natural language,
-          stronger external VLMs can upgrade test-time semantic reasoning in a
-          plug-and-play manner without retraining the policy or action expert.
+          Targeted ablations verify three architectural properties: first,
+          introducing multi-frame visual history during pre-training rather than
+          fine-tuning alone yields <strong>+17.01%</strong> higher success on
+          RMBench; second, supervising discrete future-image prediction with
+          interleaved FDM + IDM consistently improves action learning on
+          RoboTwin while allowing fast direct inference; third, stronger
+          external VLMs can upgrade test-time semantic reasoning in a
+          plug-and-play manner without modifying the action expert.
         </p>
 
         <div class="split-2">
@@ -2589,37 +2697,49 @@
             <table class="m-table">
               <thead>
                 <tr>
-                  <th>X2Real Desktop Setting</th>
-                  <th>Mode</th>
-                  <th class="num">Latency &darr;</th>
-                  <th class="num">SR &uarr;</th>
+                  <th>RoboTwin (2B Discrete)</th>
+                  <th>Inference</th>
+                  <th class="num">Clean</th>
+                  <th class="num">Random</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>w/o future-image targets</td>
+                  <td>Baseline (action only)</td>
                   <td>Direct</td>
-                  <td class="num">1.03 s</td>
-                  <td class="num">60.85%</td>
-                </tr>
-                <tr class="row-ours">
-                  <td>w/ future-image (FDM+IDM)</td>
-                  <td>Direct</td>
-                  <td class="num"><span class="cell-best">0.95 s</span></td>
-                  <td class="num">60.58%</td>
+                  <td class="num">76.44%</td>
+                  <td class="num">75.75%</td>
                 </tr>
                 <tr>
-                  <td>w/ future-image (FDM+IDM)</td>
-                  <td>IDM</td>
-                  <td class="num">9.11 s</td>
-                  <td class="num">59.28%</td>
+                  <td>FDM only</td>
+                  <td>Direct</td>
+                  <td class="num">80.32%</td>
+                  <td class="num">79.79%</td>
+                </tr>
+                <tr>
+                  <td>IDM only</td>
+                  <td>Image &rarr; Act</td>
+                  <td class="num">81.92%</td>
+                  <td class="num">82.66%</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>FDM + IDM (Default)</td>
+                  <td>Direct</td>
+                  <td class="num"><span class="cell-best">84.12%</span></td>
+                  <td class="num">82.44%</td>
+                </tr>
+                <tr>
+                  <td>FDM + IDM</td>
+                  <td>Image &rarr; Act</td>
+                  <td class="num">84.10%</td>
+                  <td class="num"><span class="cell-best">83.82%</span></td>
                 </tr>
               </tbody>
             </table>
             <p class="m-caption">
-              <strong>Table 4 &middot; Future-Image Co-Training &amp; Decoding.</strong>
-              A single checkpoint supports both sub-second direct decoding and
-              explicit future-view generation (IDM).
+              <strong>Table 4 &middot; Discrete Future-Image Ablation (RoboTwin).</strong>
+              Joint FDM + IDM training achieves the best accuracy on both splits
+              while retaining fast direct deployment without image decoding latency.
             </p>
           </div>
         </div>
@@ -2662,7 +2782,7 @@
 
               <rect x="118" y="109" width="204" height="36" rx="6" fill="#f6ecda" stroke="#9e8c72" stroke-width="1.25" stroke-dasharray="4 3" />
               <text x="220" y="131.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12.2" fill="#181613">
-                InternVLA-A2 Reasoning
+                SageVLA-A2 Reasoning
               </text>
 
               <line x1="324" y1="127" x2="338" y2="127" stroke="#2b2620" stroke-width="1.2" marker-end="url(#ext-arr)" />
@@ -2674,7 +2794,7 @@
 
               <path d="M 18 154 L 18 160 L 420 160 L 420 154" fill="none" stroke="#8a847a" stroke-width="1.15" />
               <text x="219" y="178" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.5" fill="#4a453d">
-                Same frozen InternVLA-A2 policy &amp; 825M Action Expert
+                Same frozen SageVLA-A2 policy &amp; 825M Action Expert
               </text>
 
               <!-- Center Divider -->
@@ -2691,9 +2811,9 @@
               <line x1="738" y1="42" x2="738" y2="156" stroke="#ebe7df" stroke-width="1" />
               <line x1="812" y1="42" x2="812" y2="156" stroke="#ebe7df" stroke-width="1" />
 
-              <!-- Bar 1: InternVLA-A2 (8%) -->
+              <!-- Bar 1: SageVLA-A2 (8%) -->
               <text x="580" y="68" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12.5" fill="#383733">
-                InternVLA-A2 (4B)
+                SageVLA-A2 (4B)
               </text>
               <rect x="590" y="53" width="59.2" height="21" rx="2.5" fill="#9fb8c9" stroke="#7896ab" stroke-width="1" />
               <text x="656" y="68" font-family="Newsreader, Georgia, serif" font-size="12.2" fill="#2b2620">
@@ -2729,7 +2849,7 @@
             </svg>
           </div>
           <figcaption class="m-caption">
-            <strong>Figure 9 &middot; Plug-and-Play External Semantic Guidance.</strong>
+            <strong>Figure 10 &middot; Plug-and-Play External Semantic Guidance.</strong>
             Because reasoning is expressed in natural language, replacing the
             4B policy's internal reasoning stream with Qwen3.8-27B or
             Qwen3.8-Flash (125B) lifts RoboDojo <code>classify_objects</code>
@@ -2740,7 +2860,7 @@
       </section>
 
       <!-- =================================================================
-           06. Conclusion & Citation
+           06. Conclusion, Contributors & Citation
            ================================================================= -->
       <section id="citation" class="m-section">
         <div class="sec-head">
@@ -2749,13 +2869,15 @@
         </div>
 
         <p class="prose">
-          InternVLA-A2 demonstrates that unifying long-horizon visual memory,
-          grounded language reasoning, bidirectional visual dynamics, and
-          continuous flow-matching control enables a single pretrained policy to
-          follow unseen instructions directly on real robot platforms without
-          task-specific post-training. Pretrained checkpoints, training &amp;
-          evaluation code, and our public policy API will be released through
-          InternRobotics.
+          SageVLA-A2 demonstrates that learning from rich temporal and
+          multimodal context—unifying long-horizon visual memory, step-level
+          grounded language reasoning, bidirectional future-image modeling, and
+          continuous flow-matching control—enables a single pretrained policy to
+          follow unseen instructions zero-shot on real robots and transfer
+          cleanly to complex manipulation via fine-tuning. Looking ahead, we
+          plan to predict variable-horizon action steps directly from the VLM to
+          enable adaptive transitions between reasoning and execution while
+          continuing to scale model capacity and data.
         </p>
 
         <div class="bib-frame">
@@ -2763,8 +2885,8 @@
             <span class="bib-frame__label">BibTeX</span>
             <button type="button" class="bib-btn" id="copy-bib">Copy BibTeX</button>
           </div>
-          <pre id="bib-source">@article{internvla_a2_2026,
-  title   = {InternVLA-A2: Towards Zero-Shot Instruction Following},
+          <pre id="bib-source">@article{sagevla_a2_2026,
+  title   = {SageVLA-A2: Towards Zero-Shot Instruction Following with Autoregressive Context Reasoning},
   author  = {Physical Intelligence Team, Shanghai AI Laboratory},
   journal = {arXiv preprint arXiv:2611.XXXXX},
   year    = {2026},
@@ -2791,7 +2913,7 @@
     <div class="zoom-overlay__cap" id="zoom-caption"></div>
   </div>
 
-  <script src="assets/js/grounded_episodes.js"></script>
-  <script src="assets/js/main.js"></script>
+  <script src="assets/js/grounded_episodes.js?v=2"></script>
+  <script src="assets/js/main.js?v=2"></script>
 </body>
 </html>
