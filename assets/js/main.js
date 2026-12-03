@@ -3,9 +3,8 @@
    ========================================================================== */
 
 const SITE_CONFIG = {
-  // Set to `false` before final public release to hide draft hints
-  // and the bottom-right CLEAN VIEW toggle bar.
-  showAuthorDraftHelper: true,
+  // Clean view enabled by default for harmonious presentation.
+  showAuthorDraftHelper: false,
 };
 
 const DYN_MODES = {
@@ -21,31 +20,22 @@ const DYN_MODES = {
     link1Muted: true,
     link2Muted: true,
     link3Muted: true,
-    expName: "Immediate Flow",
+    expName: "Action Expert (825M)",
     expMeta: "Reads Prefix K/V only",
-    bracketD: "M 14 70 L 14 77 L 194 77 L 194 70",
-    routeD: "M 104 77 L 104 97 L 755 97 L 755 69",
+    bracketD: "M 14 68 L 14 75 L 194 75 L 194 68",
+    routeD: "M 104 75 L 104 94 L 755 94 L 755 67",
     pillX: 290,
     pillW: 280,
     labelX: 430,
     kvLabel: "Visible K / V \u2192 Expert: Prefix only",
     summary:
-      "<strong>Direct Reactive Mode:</strong> Skips autoregressive text and image decoding so the action expert integrates from noise immediately, achieving <strong>91.1%</strong> on continuous liquid pouring.",
-    ms: "128.58 ms / chunk \u00b7 RTX 5090",
-    wPre: 56.35,
-    wNtp: 0,
-    wFm: 43.65,
-    txtPre: "72.45 ms",
-    txtNtp: "",
-    txtFm: "56.13 ms",
-    lPre: "Prefill: <strong>72.45 ms</strong>",
-    lNtp: "Autoregressive: <strong>0 ms</strong>",
-    lFm: "Flow ODE: <strong>56.13 ms</strong>",
+      "<strong>w/o Text reasoning (Direct):</strong> Skips autoregressive text and image decoding so the action expert denoises immediately, reducing latency to <strong>128.6 ms</strong> per chunk (<strong>91.1%</strong> on liquid pouring).",
+    activeRow: "direct",
   },
   fdm: {
     textSkipped: false,
     textBadge: "Active",
-    textBadgeBg: "#e3cfad",
+    textBadgeBg: "#f0dfc3",
     textBadgeInk: "#3d2e18",
     visSkipped: true,
     visBadge: "Skipped",
@@ -54,134 +44,41 @@ const DYN_MODES = {
     link1Muted: false,
     link2Muted: true,
     link3Muted: true,
-    expName: "Reason-Guided Flow",
+    expName: "Action Expert (825M)",
     expMeta: "Reads Prefix + Text K/V",
-    bracketD: "M 14 70 L 14 77 L 412 77 L 412 70",
-    routeD: "M 213 77 L 213 97 L 755 97 L 755 69",
+    bracketD: "M 14 68 L 14 75 L 412 75 L 412 68",
+    routeD: "M 213 75 L 213 94 L 755 94 L 755 67",
     pillX: 332,
     pillW: 304,
     labelX: 484,
     kvLabel: "Visible K / V \u2192 Expert: Prefix + Text Reasoning",
     summary:
-      "<strong>Deliberate Reasoning Mode:</strong> Generates explicit <em>Memory \u2192 Scene \u2192 Subtask</em> tokens before action denoising, lifting multi-step sandwich assembly from <strong>10.0% to 70.0%</strong>.",
-    ms: "764.5 ms / chunk \u00b7 RTX 5090",
-    wPre: 21.86,
-    wNtp: 69.54,
-    wFm: 8.6,
-    txtPre: "167.1 ms",
-    txtNtp: "531.6 ms (Text NTP)",
-    txtFm: "65.8 ms",
-    lPre: "Prefill: <strong>167.1 ms</strong>",
-    lNtp: "Text NTP: <strong>531.6 ms</strong>",
-    lFm: "Flow ODE: <strong>65.8 ms</strong>",
+      "<strong>w/ Text reasoning (Default multi-step):</strong> Generates <em>Memory \u2192 Scene \u2192 Subtask</em> tokens (~70% of the <strong>764.5 ms</strong> chunk time) before action denoising, lifting sandwich assembly from <strong>10.0% to 70.0%</strong>.",
+    activeRow: "fdm",
   },
   idm: {
     textSkipped: false,
     textBadge: "Active",
-    textBadgeBg: "#e3cfad",
+    textBadgeBg: "#f0dfc3",
     textBadgeInk: "#3d2e18",
     visSkipped: false,
     visBadge: "Active",
-    visBadgeBg: "#f2c6cf",
+    visBadgeBg: "#f5cdd5",
     visBadgeInk: "#4d232c",
     link1Muted: false,
     link2Muted: false,
     link3Muted: false,
-    expName: "Goal-Guided Flow",
-    expMeta: "Reads imagined t + H views",
-    bracketD: "M 14 70 L 14 77 L 630 77 L 630 70",
-    routeD: "M 322 77 L 322 97 L 755 97 L 755 69",
+    expName: "Action Expert (825M)",
+    expMeta: "Reads Prefix + Text + Image K/V",
+    bracketD: "M 14 68 L 14 75 L 630 75 L 630 68",
+    routeD: "M 322 75 L 322 94 L 755 94 L 755 67",
     pillX: 368,
     pillW: 342,
     labelX: 539,
-    kvLabel: "Visible K / V \u2192 Expert: Prefix + Text + IBQ Views",
+    kvLabel: "Visible K / V \u2192 Expert: Prefix + Text + Future Views",
     summary:
-      "<strong>Visual Foresight Mode (IDM):</strong> Envisions discrete future camera views at <em>t + H</em> before action decoding, grounding continuous control in an explicit predicted visual goal.",
-    ms: "9.11 s / chunk \u00b7 Explicit IBQ Gen",
-    wPre: 6,
-    wNtp: 88,
-    wFm: 6,
-    txtPre: "",
-    txtNtp: "Text + IBQ Future-Image Generation (~8.9 s)",
-    txtFm: "",
-    lPre: "Prefill: <strong>~0.17 s</strong>",
-    lNtp: "Text + IBQ NTP: <strong>~8.87 s</strong>",
-    lFm: "Flow ODE: <strong>~0.07 s</strong>",
-  },
-};
-
-const ROLLOUT_ITEMS = {
-  stack_cups: {
-    header: "ARX-ACONE \u00b7 85.0%",
-    title: "Sequential Color Cup Stacking",
-    desc: "Direct deployment across 15 unseen initial cup arrangements without task-specific fine-tuning.",
-    prompt: '"Stack the cups in the requested color sequence."',
-    video: "assets/videos/zero_shot_stack_cups.mp4",
-    poster: "assets/img/posters/poster_stack_cups.png",
-  },
-  pour_liquid: {
-    header: "ARX-ACONE \u00b7 91.1% Direct (82.2% w/ Reasoning)",
-    title: "Precision Liquid Pouring into Beaker",
-    desc: "Continuous wrist rotation and spout alignment above the target beaker across unseen tabletop positions.",
-    prompt: '"Grasp the graduated cylinder and pour liquid into the beaker."',
-    video: "assets/videos/zero_shot_pour_liquid.mp4",
-    poster: "assets/img/posters/poster_pour_liquid.png",
-  },
-  pick_object: {
-    header: "ARX-ACONE \u00b7 85.7%",
-    title: "Instruction-Conditioned Target Picking",
-    desc: "Semantic grounding among distractors across novel pose combinations; text reasoning lifts accuracy from 47.6% to 85.7%.",
-    prompt: '"Pick up the named target object from the cluttered table."',
-    video: "assets/videos/zero_shot_pick_object.mp4",
-    poster: "assets/img/posters/poster_pick_object.png",
-  },
-  make_sandwich: {
-    header: "ARX-LIFT2 \u00b7 70.0%",
-    title: "Multi-Step Vegetable Sandwich Assembly",
-    desc: "Using the same pretrained checkpoint deployed on ARX-ACONE, ARX-LIFT2 coordinates multi-step ingredient placement.",
-    prompt: '"Assemble a vegetable sandwich on the plate."',
-    video: "assets/videos/zero_shot_make_sandwich.mp4",
-    poster: "assets/img/posters/poster_make_sandwich.png",
-  },
-  nail_retry: {
-    header: "In-Episode Retry \u00b7 20.0% \u2192 93.3%",
-    title: "Memory-Based Grasp Recovery at Unseen Heights",
-    desc: "Recovers from 11 of 12 initial misses on a white-cloth tabletop at a held-out height, reaching 93.3% within two attempts.",
-    prompt: '"Pick up the nail."',
-    video: "assets/videos/memory_nail_grasp.mp4",
-    poster: "assets/img/posters/poster_nail_retry.png",
-  },
-  visual_following: {
-    header: "Wuji Dexterous Hand \u00b7 55.4%",
-    title: "Human-Video Demonstration Following",
-    desc: "Infers which sandwich fillings to use and their placement order from a reference human video under a fixed text prompt.",
-    prompt: "Conditioned on reference human video + fixed text prompt",
-    video: "assets/videos/visual_following_wuji.mp4",
-    poster: "assets/img/posters/poster_visual_following.png",
-  },
-  cable_untangle: {
-    header: "ARX Dual-Arm \u00b7 80.0% SR (152 s)",
-    title: "Deformable Data Cable Untangling",
-    desc: "Achieves 80.0% success vs. 46.7% for baselines while solving markedly faster (152 s vs. 206\u2013234 s), switching separation strategies when an attempt fails.",
-    prompt: '"Separate the intertwined black and white data cables."',
-    video: "assets/videos/ft_cable_untangling.mp4",
-    poster: "assets/img/posters/poster_cable_untangle.png",
-  },
-  mof_reaction: {
-    header: "Dual-Arm Wet-Lab \u00b7 70.0% SR (90.0% Prog.)",
-    title: "Automated MOF Chemical Reaction Setup",
-    desc: "Leads in both full completion (70.0% vs. 60.0%) and stage progress (90.0% vs. 86.7%) across sequential laboratory reagent handling.",
-    prompt: '"Complete the metal\u2013organic framework (MOF) reagent setup."',
-    video: "assets/videos/ft_mof_reaction.mp4",
-    poster: "assets/img/posters/poster_mof_reaction.png",
-  },
-  wuji_hand: {
-    header: "Wuji Dexterous Hand \u00b7 100.0% SR",
-    title: "Cross-Embodiment Dexterous Bottle Uncapping",
-    desc: "Transfers cleanly to a multi-fingered dexterous hand unseen during pre-training, succeeding across 100% of bottle uncapping trials.",
-    prompt: '"Uncap the bottle with the dexterous hand."',
-    video: "assets/videos/ft_wuji_dexterous.mp4",
-    poster: "assets/img/posters/poster_bottle_uncap.png",
+      "<strong>Future-first (IDM):</strong> Decodes discrete IBQ future camera views at <em>t + H</em> before action denoising for on-demand visual subgoal planning, while joint FDM+IDM pre-training strengthens direct inference.",
+    activeRow: "",
   },
 };
 
@@ -192,168 +89,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initArchitectureBlueprint();
   initDynamicsInstrument();
   initAttentionMaskBoard();
-  initEefAlignmentBoard();
   initSegmentScrubber();
-  initRolloutExplorer();
+  initRealWorldShowcases();
   initZeroShotFilter();
   initSimulationTabs();
   initZoomAndCopy();
 });
-
-const EEF_AXES_GEOM = {
-  F: { x2: 180, y2: 140, lx: 186, ly: 145, anchor: "start", tag: "Fwd" },
-  L: { x2: 178, y2: 89, lx: 184, ly: 87, anchor: "start", tag: "Left" },
-  U: { x2: 130, y2: 62, lx: 130, ly: 52, anchor: "middle", tag: "Up" },
-  D: { x2: 130, y2: 164, lx: 142, ly: 168, anchor: "start", tag: "Down" },
-};
-
-const EEF_SOURCES = {
-  hifi: {
-    name: "Source: HiFi-UMI",
-    rot: "6D",
-    axes: ["F", "L", "U"],
-    foot: "Gripper: \u2191 Open \u00b7 Order: [right, left]",
-    opRot: "6D \u2192 Relative 6D",
-    opAxes: "(F, L, U) aligned \u2713",
-    opMisc: "Swap [R, L] \u2192 [L, R]",
-    vecNote: "20-D active \u00b7 12-D padded",
-    armMode: "dual",
-  },
-  hy: {
-    name: "Source: Hy-UMI",
-    rot: "Quat.",
-    axes: ["L", "U", "F"],
-    foot: "Gripper: \u2191 Close (inverted) \u00b7 [left, right]",
-    opRot: "Quat. \u2192 Relative 6D",
-    opAxes: "(L, U, F) \u2192 (F, L, U)",
-    opMisc: "Invert g \u00b7 Keep [L, R]",
-    vecNote: "20-D active \u00b7 12-D padded",
-    armMode: "dual",
-  },
-  fast: {
-    name: "Source: FastUMI",
-    rot: "Quat.",
-    axes: ["F", "L", "U"],
-    foot: "Gripper: \u2191 Open \u00b7 Single / [left, right]",
-    opRot: "Quat. \u2192 Relative 6D",
-    opAxes: "(F, L, U) aligned \u2713",
-    opMisc: "Keep g \u00b7 Pad unused slots",
-    vecNote: "10/20-D active \u00b7 22/12-D padded",
-    armMode: "mixed",
-  },
-  droid: {
-    name: "Source: DROID",
-    rot: "Euler",
-    axes: ["D", "L", "F"],
-    foot: "Gripper: \u2191 Close (inverted) \u00b7 Single-arm",
-    opRot: "Euler \u2192 Relative 6D",
-    opAxes: "(D, L, F) \u2192 (F, L, U)",
-    opMisc: "Invert g \u00b7 Pad Right Arm",
-    vecNote: "10-D active \u00b7 22-D padded",
-    armMode: "single",
-  },
-};
-
-function initEefAlignmentBoard() {
-  const rows = document.querySelectorAll("[data-eef-src]");
-  if (!rows.length) return;
-
-  const srcName = document.getElementById("eef-src-name");
-  const srcRot = document.getElementById("eef-src-rot");
-  const srcFoot = document.getElementById("eef-src-foot");
-  const sxLine = document.getElementById("eef-sx-line");
-  const syLine = document.getElementById("eef-sy-line");
-  const szLine = document.getElementById("eef-sz-line");
-  const sxLbl = document.getElementById("eef-sx-lbl");
-  const syLbl = document.getElementById("eef-sy-lbl");
-  const szLbl = document.getElementById("eef-sz-lbl");
-  const opRot = document.getElementById("eef-op-rot");
-  const opAxes = document.getElementById("eef-op-axes");
-  const opMisc = document.getElementById("eef-op-misc");
-  const vecNote = document.getElementById("eef-vec-note");
-  const slotLeftTitle = document.getElementById("eef-slot-left-title");
-  const slotRight = document.getElementById("eef-slot-right");
-  const slotRightBg = document.getElementById("eef-slot-right-bg");
-  const slotRightTitle = document.getElementById("eef-slot-right-title");
-
-  const setAxis = (lineEl, lblEl, prefix, dirKey) => {
-    const g = EEF_AXES_GEOM[dirKey];
-    if (!g || !lineEl || !lblEl) return;
-    lineEl.setAttribute("x2", String(g.x2));
-    lineEl.setAttribute("y2", String(g.y2));
-    lblEl.setAttribute("x", String(g.lx));
-    lblEl.setAttribute("y", String(g.ly));
-    lblEl.setAttribute("text-anchor", g.anchor);
-    lblEl.textContent = `${prefix}:${g.tag}`;
-  };
-
-  const applySource = (key) => {
-    const s = EEF_SOURCES[key];
-    if (!s) return;
-    rows.forEach((r) => r.classList.toggle("is-selected", r.getAttribute("data-eef-src") === key));
-    if (srcName) srcName.textContent = s.name;
-    if (srcRot) srcRot.textContent = s.rot;
-    if (srcFoot) srcFoot.textContent = s.foot;
-
-    setAxis(sxLine, sxLbl, "x", s.axes[0]);
-    setAxis(syLine, syLbl, "y", s.axes[1]);
-    setAxis(szLine, szLbl, "z", s.axes[2]);
-
-    if (opRot) opRot.textContent = s.opRot;
-    if (opAxes) opAxes.textContent = s.opAxes;
-    if (opMisc) opMisc.textContent = s.opMisc;
-    if (vecNote) vecNote.textContent = s.vecNote;
-
-    if (slotLeftTitle) {
-      if (s.armMode === "dual") {
-        slotLeftTitle.textContent = "Left Arm \u00b7 10-D";
-      } else if (s.armMode === "mixed") {
-        slotLeftTitle.textContent = "Left / Single \u00b7 10-D";
-      } else {
-        slotLeftTitle.textContent = "Single Arm \u00b7 10-D";
-      }
-    }
-
-    if (slotRight && slotRightBg && slotRightTitle) {
-      if (s.armMode === "dual") {
-        slotRight.setAttribute("opacity", "1");
-        slotRightBg.setAttribute("fill", "#e8f2ec");
-        slotRightBg.setAttribute("stroke", "#46755d");
-        slotRightBg.removeAttribute("stroke-dasharray");
-        slotRightTitle.textContent = "Right Arm \u00b7 10-D";
-        slotRightTitle.setAttribute("fill", "#1f4733");
-      } else if (s.armMode === "mixed") {
-        slotRight.setAttribute("opacity", "0.82");
-        slotRightBg.setAttribute("fill", "#eef4f0");
-        slotRightBg.setAttribute("stroke", "#5b826d");
-        slotRightBg.setAttribute("stroke-dasharray", "4 2");
-        slotRightTitle.textContent = "Right \u00b7 10-D / 0-Pad";
-        slotRightTitle.setAttribute("fill", "#2c533e");
-      } else {
-        slotRight.setAttribute("opacity", "0.42");
-        slotRightBg.setAttribute("fill", "#f1efe9");
-        slotRightBg.setAttribute("stroke", "#9e988c");
-        slotRightBg.setAttribute("stroke-dasharray", "3 2");
-        slotRightTitle.textContent = "Right Arm \u00b7 0-Pad";
-        slotRightTitle.setAttribute("fill", "#5e5a52");
-      }
-    }
-  };
-
-  rows.forEach((r) => {
-    const key = r.getAttribute("data-eef-src");
-    r.addEventListener("click", () => applySource(key));
-    r.addEventListener("mouseenter", () => applySource(key));
-    r.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        applySource(key);
-      }
-    });
-  });
-
-  applySource("droid");
-}
 
 function initDraftSwitch() {
   const bar = document.getElementById("draft-bar");
@@ -1023,6 +764,7 @@ function initHeroShowcase() {
 
 function initDynamicsInstrument() {
   const tabs = document.querySelectorAll("[data-dyn]");
+  const rows = document.querySelectorAll("[data-dyn-pick]");
   const nodeText = document.getElementById("dyn-node-text");
   const nodeVis = document.getElementById("dyn-node-vis");
   const badgeText = document.getElementById("dyn-badge-text");
@@ -1038,74 +780,70 @@ function initDynamicsInstrument() {
   const kvRoute = document.getElementById("dyn-kv-route");
   const kvPillBg = document.getElementById("dyn-kv-pill-bg");
   const kvLabel = document.getElementById("dyn-kv-label");
-
   const summary = document.getElementById("dyn-summary");
-  const ms = document.getElementById("dyn-ms");
-  const sPre = document.getElementById("dseg-pre");
-  const sNtp = document.getElementById("dseg-ntp");
-  const sFm = document.getElementById("dseg-fm");
-  const tPre = document.getElementById("dtxt-pre");
-  const tNtp = document.getElementById("dtxt-ntp");
-  const tFm = document.getElementById("dtxt-fm");
-  const lPre = document.getElementById("dleg-pre");
-  const lNtp = document.getElementById("dleg-ntp");
-  const lFm = document.getElementById("dleg-fm");
+
+  const applyMode = (key) => {
+    const m = DYN_MODES[key];
+    if (!m) return;
+    tabs.forEach((x) => x.classList.toggle("is-active", x.getAttribute("data-dyn") === key));
+    rows.forEach((r) => {
+      const rKey = r.getAttribute("data-dyn-pick");
+      r.classList.toggle("is-selected", rKey === m.activeRow);
+      r.classList.toggle("is-dim", Boolean(m.activeRow) && rKey !== m.activeRow);
+    });
+
+    if (nodeText) nodeText.classList.toggle("is-skipped", m.textSkipped);
+    if (nodeVis) nodeVis.classList.toggle("is-skipped", m.visSkipped);
+
+    if (badgeText) {
+      badgeText.textContent = m.textBadge;
+      badgeText.setAttribute("fill", m.textBadgeInk);
+    }
+    if (badgeTextBg) badgeTextBg.setAttribute("fill", m.textBadgeBg);
+
+    if (badgeVis) {
+      badgeVis.textContent = m.visBadge;
+      badgeVis.setAttribute("fill", m.visBadgeInk);
+    }
+    if (badgeVisBg) badgeVisBg.setAttribute("fill", m.visBadgeBg);
+
+    if (link1) link1.classList.toggle("is-muted", m.link1Muted);
+    if (link2) link2.classList.toggle("is-muted", m.link2Muted);
+    if (link3) link3.classList.toggle("is-muted", m.link3Muted);
+
+    if (dsExpName) dsExpName.textContent = m.expName;
+    if (dsExpMeta) dsExpMeta.textContent = m.expMeta;
+
+    if (kvBracket) kvBracket.setAttribute("d", m.bracketD);
+    if (kvRoute) kvRoute.setAttribute("d", m.routeD);
+    if (kvPillBg) {
+      kvPillBg.setAttribute("x", String(m.pillX));
+      kvPillBg.setAttribute("width", String(m.pillW));
+    }
+    if (kvLabel) {
+      kvLabel.setAttribute("x", String(m.labelX));
+      kvLabel.textContent = m.kvLabel;
+    }
+
+    if (summary) summary.innerHTML = m.summary;
+  };
 
   tabs.forEach((t) => {
-    t.addEventListener("click", () => {
-      const m = DYN_MODES[t.getAttribute("data-dyn")];
-      if (!m) return;
-      tabs.forEach((x) => x.classList.toggle("is-active", x === t));
+    t.addEventListener("click", () => applyMode(t.getAttribute("data-dyn")));
+  });
 
-      if (nodeText) nodeText.classList.toggle("is-skipped", m.textSkipped);
-      if (nodeVis) nodeVis.classList.toggle("is-skipped", m.visSkipped);
-
-      if (badgeText) {
-        badgeText.textContent = m.textBadge;
-        badgeText.setAttribute("fill", m.textBadgeInk);
+  rows.forEach((r) => {
+    const key = r.getAttribute("data-dyn-pick");
+    r.addEventListener("click", () => applyMode(key));
+    r.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        applyMode(key);
       }
-      if (badgeTextBg) badgeTextBg.setAttribute("fill", m.textBadgeBg);
-
-      if (badgeVis) {
-        badgeVis.textContent = m.visBadge;
-        badgeVis.setAttribute("fill", m.visBadgeInk);
-      }
-      if (badgeVisBg) badgeVisBg.setAttribute("fill", m.visBadgeBg);
-
-      if (link1) link1.classList.toggle("is-muted", m.link1Muted);
-      if (link2) link2.classList.toggle("is-muted", m.link2Muted);
-      if (link3) link3.classList.toggle("is-muted", m.link3Muted);
-
-      if (dsExpName) dsExpName.textContent = m.expName;
-      if (dsExpMeta) dsExpMeta.textContent = m.expMeta;
-
-      if (kvBracket) kvBracket.setAttribute("d", m.bracketD);
-      if (kvRoute) kvRoute.setAttribute("d", m.routeD);
-      if (kvPillBg) {
-        kvPillBg.setAttribute("x", String(m.pillX));
-        kvPillBg.setAttribute("width", String(m.pillW));
-      }
-      if (kvLabel) {
-        kvLabel.setAttribute("x", String(m.labelX));
-        kvLabel.textContent = m.kvLabel;
-      }
-
-      if (summary) summary.innerHTML = m.summary;
-      if (ms) ms.textContent = m.ms;
-      if (sPre) sPre.style.width = `${m.wPre}%`;
-      if (sNtp) {
-        sNtp.style.width = `${m.wNtp}%`;
-        sNtp.style.borderRightWidth = m.wNtp > 0 ? "1px" : "0px";
-      }
-      if (sFm) sFm.style.width = `${m.wFm}%`;
-      if (tPre) tPre.textContent = m.txtPre;
-      if (tNtp) tNtp.textContent = m.txtNtp;
-      if (tFm) tFm.textContent = m.txtFm;
-      if (lPre) lPre.innerHTML = m.lPre;
-      if (lNtp) lNtp.innerHTML = m.lNtp;
-      if (lFm) lFm.innerHTML = m.lFm;
     });
   });
+
+  applyMode("direct");
 }
 
 function initSegmentScrubber() {
@@ -1300,7 +1038,7 @@ function initSegmentScrubber() {
       rect.setAttribute("y", String(SVG_H - 3));
       rect.setAttribute("width", Math.max(1, (e - s) * SVG_W).toFixed(1));
       rect.setAttribute("height", "3");
-      rect.setAttribute("fill", "#d3dfe9");
+      rect.setAttribute("fill", "#e5dfd5");
       svgBufferedGroup.appendChild(rect);
     }
   };
@@ -1338,33 +1076,33 @@ function initSegmentScrubber() {
     svg += `<line x1="0" y1="${(PAD_Y_TOP + PAD_Y_BOT) / 2}" x2="${SVG_W}" y2="${(PAD_Y_TOP + PAD_Y_BOT) / 2}" stroke="#f2efe8" stroke-width="1" stroke-dasharray="3 3" />`;
     svg += `<line x1="0" y1="${PAD_Y_BOT}" x2="${SVG_W}" y2="${PAD_Y_BOT}" stroke="#ece8df" stroke-width="1" />`;
     svg += `<g id="ge-svg-buffered"></g>`;
-    svg += `<rect id="ge-svg-band" x="0" y="0" width="40" height="${SVG_H}" fill="rgba(31, 75, 110, 0.10)" />`;
+    svg += `<rect id="ge-svg-band" x="0" y="0" width="40" height="${SVG_H}" fill="rgba(154, 83, 100, 0.09)" />`;
 
     ep.segments.forEach((s, i) => {
       if (i === 0) return;
       const bx = xOf(s.startFrame).toFixed(1);
-      svg += `<line x1="${bx}" y1="0" x2="${bx}" y2="${SVG_H}" stroke="#b9b2a4" stroke-width="1" stroke-dasharray="2.5 2.5" />`;
+      svg += `<line x1="${bx}" y1="0" x2="${bx}" y2="${SVG_H}" stroke="#c2bbb0" stroke-width="1" stroke-dasharray="2.5 2.5" />`;
     });
 
     const leftPts = buildPolylinePoints(ep.grippers.left);
     if (ep.grippers.bimanual && ep.grippers.right) {
       const rightPts = buildPolylinePoints(ep.grippers.right);
-      svg += `<polyline fill="none" stroke="#b84a39" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="${rightPts}" opacity="0.92" />`;
+      svg += `<polyline fill="none" stroke="#9a5364" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="${rightPts}" opacity="0.92" />`;
     }
-    svg += `<polyline fill="none" stroke="#1f4b6e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${leftPts}" />`;
+    svg += `<polyline fill="none" stroke="#5b7a62" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${leftPts}" />`;
 
     ep.segments.forEach((s, i) => {
       if (i === 0) return;
       const bx = xOf(s.startFrame);
       const yl = yOf(sampleCurveAtFrame(ep.grippers.left, s.startFrame, T));
-      svg += `<circle cx="${bx.toFixed(1)}" cy="${yl.toFixed(1)}" r="2.4" fill="#ffffff" stroke="#1f4b6e" stroke-width="1.3" />`;
+      svg += `<circle cx="${bx.toFixed(1)}" cy="${yl.toFixed(1)}" r="2.4" fill="#ffffff" stroke="#5b7a62" stroke-width="1.3" />`;
       if (ep.grippers.bimanual && ep.grippers.right) {
         const yr = yOf(sampleCurveAtFrame(ep.grippers.right, s.startFrame, T));
-        svg += `<circle cx="${bx.toFixed(1)}" cy="${yr.toFixed(1)}" r="2.2" fill="#ffffff" stroke="#b84a39" stroke-width="1.2" />`;
+        svg += `<circle cx="${bx.toFixed(1)}" cy="${yr.toFixed(1)}" r="2.2" fill="#ffffff" stroke="#9a5364" stroke-width="1.2" />`;
       }
     });
 
-    svg += `<line id="ge-svg-hoverline" x1="0" y1="2" x2="0" y2="${SVG_H - 2}" stroke="#1f4b6e" stroke-width="1.15" stroke-dasharray="2.5 2.5" opacity="0" />`;
+    svg += `<line id="ge-svg-hoverline" x1="0" y1="2" x2="0" y2="${SVG_H - 2}" stroke="#6e675e" stroke-width="1.15" stroke-dasharray="2.5 2.5" opacity="0" />`;
     svg += `<line id="ge-svg-playline" x1="0" y1="2" x2="0" y2="${SVG_H - 2}" stroke="#151513" stroke-width="1.6" opacity="0.86" />`;
     svg += `<circle id="ge-svg-playdot" cx="0" cy="4.5" r="3.2" fill="#151513" />`;
 
@@ -2133,84 +1871,206 @@ function initSegmentScrubber() {
   loadEpisode(episodes[0].id, false, { mountVideo: false });
 }
 
-function initRolloutExplorer() {
-  const chips = document.querySelectorAll("[data-ro-key]");
-  const stage = document.getElementById("ro-stage");
-  const video = document.getElementById("ro-video");
-  const poster = document.getElementById("ro-poster");
-  const label = document.getElementById("ro-platform-label");
-  const title = document.getElementById("ro-title");
-  const desc = document.getElementById("ro-desc");
-  const prompt = document.getElementById("ro-prompt");
-  const filepath = document.getElementById("ro-filepath");
-  const speedBtns = document.querySelectorAll("[data-ro-speed]");
+function initRealWorldShowcases() {
+  // 1. 16-Task Zero-Shot Real-Robot Video Matrix
+  const matrix = document.getElementById("zs-matrix");
+  if (matrix) {
+    const cells = Array.from(matrix.querySelectorAll(".zs-cell"));
+    const speedBtns = Array.from(matrix.querySelectorAll("[data-zs-speed]"));
+    let zsMult = 2;
+    let matrixHydrated = false;
+    let matrixInView = false;
 
-  if (!chips.length || !stage || !video) return;
-  let rate = 1;
+    const computeRate = (cell) => {
+      if (zsMult === 1) return 1.0;
+      if (zsMult >= 4) return 4.0;
+      const base = parseFloat(cell.getAttribute("data-vid-rate") || "1.2");
+      return Math.min(3.4, Math.max(1.8, base * 1.35));
+    };
 
-  const select = (key) => {
-    const item = ROLLOUT_ITEMS[key];
-    if (!item) return;
-    label.textContent = item.header;
-    title.textContent = item.title;
-    desc.textContent = item.desc;
-    prompt.textContent = item.prompt;
-    if (filepath) filepath.textContent = item.video;
+    const syncMatrixRates = () => {
+      cells.forEach((cell) => {
+        const v = cell.querySelector("video");
+        if (!v) return;
+        const r = computeRate(cell);
+        v.defaultPlaybackRate = r;
+        v.playbackRate = r;
+      });
+    };
 
-    if (poster) {
-      if (item.poster) {
-        poster.src = item.poster;
-        poster.style.display = "block";
-        stage.classList.remove("is-no-poster");
-      } else {
-        poster.removeAttribute("src");
-        poster.style.display = "none";
-        stage.classList.add("is-no-poster");
-      }
+    const hydrateMatrix = () => {
+      if (matrixHydrated) return;
+      matrixHydrated = true;
+      cells.forEach((cell, idx) => {
+        const src = cell.getAttribute("data-vid-src");
+        const v = cell.querySelector("video");
+        if (!src || !v) return;
+        const mount = () => {
+          v.addEventListener(
+            "loadeddata",
+            () => {
+              cell.classList.add("is-ready");
+              const r = computeRate(cell);
+              v.defaultPlaybackRate = r;
+              v.playbackRate = r;
+              if (matrixInView && !document.hidden) {
+                v.play().catch(() => {});
+              }
+            },
+            { once: true }
+          );
+          v.preload = "metadata";
+          v.src = src;
+        };
+        if (idx < 4) mount();
+        else window.setTimeout(mount, Math.floor(idx / 4) * 55);
+      });
+    };
+
+    const setMatrixPlaying = (play) => {
+      cells.forEach((cell) => {
+        const v = cell.querySelector("video");
+        if (!v || !v.getAttribute("src")) return;
+        if (play) {
+          const r = computeRate(cell);
+          v.playbackRate = r;
+          v.play().catch(() => {});
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
+    };
+
+    speedBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        zsMult = parseFloat(btn.getAttribute("data-zs-speed") || "2");
+        speedBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+        syncMatrixRates();
+      });
+    });
+
+    if ("IntersectionObserver" in window) {
+      const preObs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) {
+            hydrateMatrix();
+            preObs.disconnect();
+          }
+        },
+        { rootMargin: "640px 0px" }
+      );
+      preObs.observe(matrix);
+
+      const visObs = new IntersectionObserver(
+        (entries) => {
+          const e = entries[0];
+          if (!e) return;
+          matrixInView = e.isIntersecting;
+          if (matrixInView) {
+            hydrateMatrix();
+            if (!document.hidden) setMatrixPlaying(true);
+          } else {
+            setMatrixPlaying(false);
+          }
+        },
+        { threshold: 0.08 }
+      );
+      visObs.observe(matrix);
+    } else {
+      matrixInView = true;
+      hydrateMatrix();
     }
 
-    stage.classList.remove("is-ready");
-    video.pause();
-    video.onloadeddata = () => {
-      stage.classList.add("is-ready");
-      video.playbackRate = rate;
-      video.play().catch(() => {});
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) setMatrixPlaying(false);
+      else if (matrixInView) setMatrixPlaying(true);
+    });
+  }
+
+  // 2. Memory-Based Adaptation (2 videos) & Task-Specific Fine-Tuning (3 videos)
+  ["mem-showcase", "ft-showcase"].forEach((id) => {
+    const group = document.getElementById(id);
+    if (!group) return;
+    const vids = Array.from(group.querySelectorAll("video[data-cap-vid]"));
+    if (!vids.length) return;
+    let hydrated = false;
+    let inView = false;
+
+    const hydrateGroup = () => {
+      if (hydrated) return;
+      hydrated = true;
+      vids.forEach((v) => {
+        const src = v.getAttribute("data-cap-vid");
+        const rate = parseFloat(v.getAttribute("data-cap-rate") || "1.5");
+        const card = v.parentElement;
+        if (!src) return;
+        v.addEventListener(
+          "loadeddata",
+          () => {
+            if (card) card.classList.add("is-ready");
+            v.defaultPlaybackRate = rate;
+            v.playbackRate = rate;
+            if (inView && !document.hidden) {
+              v.play().catch(() => {});
+            }
+          },
+          { once: true }
+        );
+        v.preload = "metadata";
+        v.src = src;
+      });
     };
-    video.onerror = () => {
-      stage.classList.remove("is-ready");
-      video.removeAttribute("src");
+
+    const setGroupPlaying = (play) => {
+      vids.forEach((v) => {
+        if (!v.getAttribute("src")) return;
+        if (play) {
+          const rate = parseFloat(v.getAttribute("data-cap-rate") || "1.5");
+          v.playbackRate = rate;
+          v.play().catch(() => {});
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
     };
-    video.src = item.video;
-  };
 
-  chips.forEach((c) => {
-    c.addEventListener("click", () => {
-      chips.forEach((x) => x.classList.toggle("is-active", x === c));
-      select(c.getAttribute("data-ro-key"));
+    if ("IntersectionObserver" in window) {
+      const preObs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) {
+            hydrateGroup();
+            preObs.disconnect();
+          }
+        },
+        { rootMargin: "640px 0px" }
+      );
+      preObs.observe(group);
+
+      const visObs = new IntersectionObserver(
+        (entries) => {
+          const e = entries[0];
+          if (!e) return;
+          inView = e.isIntersecting;
+          if (inView) {
+            hydrateGroup();
+            if (!document.hidden) setGroupPlaying(true);
+          } else {
+            setGroupPlaying(false);
+          }
+        },
+        { threshold: 0.12 }
+      );
+      visObs.observe(group);
+    } else {
+      inView = true;
+      hydrateGroup();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) setGroupPlaying(false);
+      else if (inView) setGroupPlaying(true);
     });
   });
-
-  document.querySelectorAll(".quad-cell[data-quad-key]").forEach((cell) => {
-    cell.addEventListener("click", () => {
-      const key = cell.getAttribute("data-quad-key");
-      if (!key) return;
-      chips.forEach((x) => x.classList.toggle("is-active", x.getAttribute("data-ro-key") === key));
-      select(key);
-      const inspector = document.getElementById("rollout-inspector");
-      if (inspector) inspector.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  });
-
-  speedBtns.forEach((b) => {
-    b.addEventListener("click", () => {
-      rate = parseFloat(b.getAttribute("data-ro-speed") || "1");
-      speedBtns.forEach((x) => x.classList.toggle("is-active", x === b));
-      video.playbackRate = rate;
-    });
-  });
-
-  chips.forEach((x) => x.classList.toggle("is-active", x.getAttribute("data-ro-key") === "visual_following"));
-  select("visual_following");
 }
 
 function initZeroShotFilter() {
@@ -2245,12 +2105,70 @@ function initZoomAndCopy() {
   const target = document.getElementById("zoom-target");
   const capEl = document.getElementById("zoom-caption");
   const closeBtn = document.getElementById("zoom-close");
+  const vidCard = document.getElementById("zoom-video-card");
+  const zoomVid = document.getElementById("zoom-video");
+  const zvTitle = document.getElementById("zv-title");
+  const zvMeta = document.getElementById("zv-meta");
+  const zvPrompt = document.getElementById("zv-prompt");
+  const zvSpeeds = Array.from(document.querySelectorAll("[data-zv-speed]"));
+
+  const closeOverlay = () => {
+    if (!overlay) return;
+    overlay.classList.remove("is-open", "is-video-mode");
+    if (zoomVid) {
+      zoomVid.pause();
+      zoomVid.removeAttribute("src");
+      zoomVid.load();
+    }
+    if (vidCard) vidCard.hidden = true;
+  };
+
   if (overlay && target) {
+    zvSpeeds.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const r = parseFloat(btn.getAttribute("data-zv-speed") || "2");
+        zvSpeeds.forEach((b) => b.classList.toggle("is-active", b === btn));
+        if (zoomVid) {
+          zoomVid.defaultPlaybackRate = r;
+          zoomVid.playbackRate = r;
+        }
+      });
+    });
+
     document.addEventListener("click", (e) => {
+      const vidTrigger = e.target.closest("[data-vid-expand]");
+      if (vidTrigger && vidCard && zoomVid) {
+        const src = vidTrigger.getAttribute("data-vid-src");
+        if (!src) return;
+        const title = vidTrigger.getAttribute("data-vid-title") || "";
+        const meta = vidTrigger.getAttribute("data-vid-meta") || "";
+        const prompt = vidTrigger.getAttribute("data-vid-prompt") || "";
+
+        if (zvTitle) zvTitle.innerHTML = title;
+        if (zvMeta) zvMeta.innerHTML = meta;
+        if (zvPrompt) {
+          zvPrompt.innerHTML = prompt;
+          zvPrompt.hidden = !prompt;
+        }
+
+        zvSpeeds.forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-zv-speed") === "2"));
+        vidCard.hidden = false;
+        overlay.classList.add("is-video-mode", "is-open");
+
+        zoomVid.src = src;
+        zoomVid.defaultPlaybackRate = 2;
+        zoomVid.playbackRate = 2;
+        zoomVid.play().catch(() => {});
+        return;
+      }
+
       const el = e.target.closest("[data-zoom]");
       if (!el) return;
       const img = el.querySelector("img");
       if (!img || !img.getAttribute("src")) return;
+      if (vidCard) vidCard.hidden = true;
+      overlay.classList.remove("is-video-mode");
       target.src = img.src;
       target.alt = img.alt || "";
       const fig = el.closest(".m-figure");
@@ -2258,15 +2176,17 @@ function initZoomAndCopy() {
       if (capEl) capEl.textContent = cap ? cap.textContent.trim() : (img.alt || "");
       overlay.classList.add("is-open");
     });
+
     overlay.addEventListener("click", (e) => {
+      if (vidCard && !vidCard.hidden && vidCard.contains(e.target)) return;
       if (e.target === capEl && window.getSelection && window.getSelection().toString()) return;
-      overlay.classList.remove("is-open");
+      closeOverlay();
     });
     if (closeBtn) {
-      closeBtn.addEventListener("click", () => overlay.classList.remove("is-open"));
+      closeBtn.addEventListener("click", closeOverlay);
     }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") overlay.classList.remove("is-open");
+      if (e.key === "Escape") closeOverlay();
     });
   }
 
@@ -2304,21 +2224,38 @@ function initZoomAndCopy() {
 }
 
 /* ==========================================================================
-   Academic Two-Tower Mixture-of-Transformers Forward-Pass (Section 02)
+   Paper-Aligned Mixture-of-Transformers Interactive Diagram (Figure 6)
    ========================================================================== */
+
+const ARCH_STAGE_NOTES = {
+  auto:
+    "<strong>Unified Mixture-of-Transformers (MoT):</strong> Conditioned on visual history, optional human demos, task specification, and multi-view observations, Qwen3.5-4B models text reasoning, future images, and discrete actions in one causal stream while an 825M expert decodes continuous actions from visible full-attention K/V states.",
+  "0":
+    "<strong>1. Context Prefix (<em>X<sub>t</sub></em>):</strong> Chronological head-camera history (&le;32 frames) and optional human demonstrations are encoded via the VLM video pipeline alongside task specification (prediction targets, &lt;Joint/EEF&gt; &middot; &lt;IDM|FDM&gt;, instruction), multi-camera views, and state <em>q<sub>t</sub></em>.",
+  "1":
+    "<strong>2. Text Reasoning (<em>R<sub>t</sub> = [M<sub>t</sub>; C<sub>t</sub>; S<sub>t</sub>]</em>):</strong> Qwen3.5-4B autoregressively generates completed subtask <em>Memory</em>, present-tense <em>Scene Caption</em>, and immediate verb-first <em>Subtask</em> to summarize long history into an explicit semantic state.",
+  "2":
+    "<strong>3. Bidirectional Visual Reasoning (IDM &harr; FDM):</strong> Discrete IBQ future images at <em>t + H</em> and FAST discrete action tokens share the VLM vocabulary, interleaved 1:1 in future-first (IDM: imagine, then act) and action-first (FDM: act, then anticipate) orders.",
+  "3":
+    "<strong>4. Flow-Matching Action Expert (825M):</strong> Matching Qwen3.5's 3:1 Gated DeltaNet / Full-Attention geometry, the lightweight decoder reads visible VLM K/V at full-attention layers and integrates Euler steps (&tau;: 1 &rarr; 0) from Gaussian noise to continuous actions.",
+};
 
 function initArchitectureBlueprint() {
   const root = document.getElementById("arch-clean");
   if (!root) return;
 
   const stepBtns = Array.from(root.querySelectorAll("[data-acad-step]"));
+  const jumpBlocks = Array.from(root.querySelectorAll("[data-acad-jump]"));
+  const readout = document.getElementById("arch-readout");
+
   const gPrefix = document.getElementById("acad-g-prefix");
+  const gPredShell = document.getElementById("acad-g-pred-shell");
   const gVlm = document.getElementById("acad-g-vlm");
   const gText = document.getElementById("acad-g-text");
   const gVis = document.getElementById("acad-g-vis");
   const gExpert = document.getElementById("acad-g-expert");
-  const gExpOut = document.getElementById("acad-g-exp-out");
-  const gNoise = document.getElementById("acad-noise-in");
+  const seqPre = document.getElementById("acad-seq-pre");
+  const seqPred = document.getElementById("acad-seq-pred");
 
   const vlmDelta = document.getElementById("acad-vlm-delta");
   const vlmAttn = document.getElementById("acad-full-attn");
@@ -2330,36 +2267,43 @@ function initArchitectureBlueprint() {
   const tokSub = document.getElementById("acad-tok-sub");
   const subIdm = document.getElementById("acad-sub-idm");
   const subFdm = document.getElementById("acad-sub-fdm");
+  const gNoise = document.getElementById("acad-noise-in");
   const actOut = document.getElementById("acad-actions-out");
-
-  const ticks = [
-    document.getElementById("acad-tick-0"),
-    document.getElementById("acad-tick-1"),
-    document.getElementById("acad-tick-2"),
-    document.getElementById("acad-tick-3"),
-  ];
   const pulse = document.getElementById("acad-pulse");
 
   if (!gPrefix || !gVlm || !gExpert || !pulse) return;
 
-  const allBlocks = [gPrefix, gVlm, gText, gVis, gExpert, gExpOut, gNoise].filter(Boolean);
+  const allBlocks = [gPrefix, gPredShell, gVlm, gText, gVis, gExpert, seqPre, seqPred].filter(Boolean);
   const allLayers = [vlmDelta, vlmAttn, expDelta, expAttn].filter(Boolean);
-  const allToks = [tokMem, tokScn, tokSub, subIdm, subFdm, actOut].filter(Boolean);
+  const allToks = [tokMem, tokScn, tokSub, subIdm, subFdm, gNoise, actOut].filter(Boolean);
 
   let mode = "auto";
   let stageStart = performance.now();
   let lastStage = -1;
-  const STAGE_MS = 2400;
+  const STAGE_MS = 2500;
+
+  const selectMode = (nextMode) => {
+    mode = nextMode;
+    stageStart = performance.now();
+    lastStage = -1;
+    stepBtns.forEach((b) => {
+      b.classList.toggle("is-active", b.getAttribute("data-acad-step") === mode);
+      if (mode !== "auto") b.classList.remove("is-stage-current");
+    });
+    if (readout) {
+      readout.innerHTML = `<span>${ARCH_STAGE_NOTES[mode] || ARCH_STAGE_NOTES.auto}</span>`;
+    }
+  };
 
   stepBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      mode = btn.getAttribute("data-acad-step") || "auto";
-      stageStart = performance.now();
-      lastStage = -1;
-      stepBtns.forEach((b) => {
-        b.classList.toggle("is-active", b === btn);
-        if (mode !== "auto") b.classList.remove("is-stage-current");
-      });
+    btn.addEventListener("click", () => selectMode(btn.getAttribute("data-acad-step") || "auto"));
+  });
+
+  jumpBlocks.forEach((blk) => {
+    blk.addEventListener("click", () => {
+      const target = blk.getAttribute("data-acad-jump");
+      if (!target) return;
+      selectMode(mode === target ? "auto" : target);
     });
   });
 
@@ -2381,20 +2325,22 @@ function initArchitectureBlueprint() {
 
     if (stage === 0) {
       gPrefix.classList.add("acad-active-glow");
-      gVlm.classList.add("acad-active-glow");
-      [gText, gVis, gExpert, gExpOut, gNoise].forEach((el) => el && el.classList.add("acad-dim"));
+      if (seqPre) seqPre.classList.add("acad-active-glow");
+      if (gPredShell) gPredShell.classList.add("acad-dim");
+      if (seqPred) seqPred.classList.add("acad-dim");
+      gExpert.classList.add("acad-dim");
     } else if (stage === 1) {
-      gVlm.classList.add("acad-active-glow");
       if (gText) gText.classList.add("acad-active-glow");
-      [gVis, gExpert, gExpOut, gNoise].forEach((el) => el && el.classList.add("acad-dim"));
+      if (seqPred) seqPred.classList.add("acad-active-glow");
+      if (gVis) gVis.classList.add("acad-dim");
+      gExpert.classList.add("acad-dim");
     } else if (stage === 2) {
       if (gVis) gVis.classList.add("acad-active-glow");
-      [gExpert, gExpOut, gNoise].forEach((el) => el && el.classList.add("acad-dim"));
+      if (seqPred) seqPred.classList.add("acad-active-glow");
+      gExpert.classList.add("acad-dim");
     } else {
-      gVlm.classList.add("acad-active-glow");
-      if (gNoise) gNoise.classList.add("acad-active-glow");
       gExpert.classList.add("acad-active-glow");
-      if (gExpOut) gExpOut.classList.add("acad-active-glow");
+      if (gPredShell) gPredShell.classList.add("acad-dim");
     }
   };
 
@@ -2410,75 +2356,71 @@ function initArchitectureBlueprint() {
 
     allLayers.forEach((el) => el.classList.remove("acad-layer-hit"));
     allToks.forEach((el) => el.classList.remove("acad-tok-pop"));
-    ticks.forEach((el) => el && el.classList.remove("acad-tick-lit"));
 
     if (stage === 0) {
-      // 1. Prefix -> Pre-trained VLM (DeltaNet -> Full Attention)
-      if (u < 0.36) {
-        const p = easeOutCubic(u / 0.36);
-        setPulse(300, 360 - 18 * p, u < 0.08 ? u / 0.08 : 1);
+      // 1. Context Prefix -> Sequence Prefix -> Qwen-3.5 VLM
+      if (u < 0.35) {
+        const p = easeOutCubic(u / 0.35);
+        setPulse(214, 206 + 26 * p, u < 0.08 ? u / 0.08 : 1);
       } else if (u < 0.68) {
-        if (vlmDelta) vlmDelta.classList.add("acad-layer-hit");
-        const p = easeOutCubic((u - 0.36) / 0.32);
-        setPulse(390, 286 - 14 * p, 1 - 0.5 * p);
+        const p = easeOutCubic((u - 0.35) / 0.33);
+        setPulse(274, 270 + 18 * p, 1);
+        if (vlmAttn) vlmAttn.classList.add("acad-layer-hit");
       } else {
         if (vlmAttn) vlmAttn.classList.add("acad-layer-hit");
-        setPulse(390, 272, 0);
+        if (vlmDelta) vlmDelta.classList.add("acad-layer-hit");
+        setPulse(274, 288, 0);
       }
     } else if (stage === 1) {
-      // 2. VLM -> Ordered Text Reasoning (Memory -> Scene Caption -> Subtask)
+      // 2. VLM -> Sequence -> Ordered Text Reasoning (Memory -> Scene Caption -> Subtask)
       if (vlmAttn) vlmAttn.classList.add("acad-layer-hit");
-      if (u < 0.24) {
-        const p = easeOutCubic(u / 0.24);
-        setPulse(264, 200 - 16 * p, u < 0.06 ? u / 0.06 : 1 - 0.3 * p);
+      if (u < 0.22) {
+        const p = easeOutCubic(u / 0.22);
+        setPulse(572, 234 - 26 * p, 1 - 0.3 * p);
       } else {
-        setPulse(264, 184, 0);
+        setPulse(572, 208, 0);
       }
-      if (u >= 0.22 && u < 0.5) tokMem && tokMem.classList.add("acad-tok-pop");
-      if (u >= 0.5 && u < 0.76) tokScn && tokScn.classList.add("acad-tok-pop");
-      if (u >= 0.76) tokSub && tokSub.classList.add("acad-tok-pop");
+      if (u >= 0.2 && u < 0.48) tokMem && tokMem.classList.add("acad-tok-pop");
+      if (u >= 0.48 && u < 0.74) tokScn && tokScn.classList.add("acad-tok-pop");
+      if (u >= 0.74) tokSub && tokSub.classList.add("acad-tok-pop");
     } else if (stage === 2) {
-      // 3. Dual World Dynamics: IDM (future-first) & FDM (action-first)
+      // 3. Visual Reasoning: IDM (future-first) & FDM (action-first)
+      if (vlmAttn) vlmAttn.classList.add("acad-layer-hit");
       if (u < 0.5) {
         subIdm && subIdm.classList.add("acad-tok-pop");
         if (u < 0.24) {
           const p = easeOutCubic(u / 0.24);
-          setPulse(158, 138 - 12 * p, 1 - 0.35 * p);
+          setPulse(636, 74 + 16 * p, 1 - 0.3 * p);
         } else {
-          setPulse(158, 126, 0);
+          setPulse(636, 90, 0);
         }
       } else {
         subFdm && subFdm.classList.add("acad-tok-pop");
         if (u < 0.74) {
           const p = easeOutCubic((u - 0.5) / 0.24);
-          setPulse(442, 138 - 12 * p, 1 - 0.35 * p);
+          setPulse(860, 74 + 16 * p, 1 - 0.3 * p);
         } else {
-          setPulse(442, 126, 0);
+          setPulse(860, 90, 0);
         }
       }
     } else {
-      // 4. Action Expert: Visible K/V transfer + Straight Euler ODE (tau: 1 -> 0)
+      // 4. Action Expert: Full-Attention K/V bridge -> Noise to Actions
       if (vlmAttn) vlmAttn.classList.add("acad-layer-hit");
-      if (u < 0.34) {
-        const p = easeOutCubic(u / 0.34);
-        setPulse(566 + 120 * p, 251, u < 0.07 ? u / 0.07 : 1);
-        if (u > 0.24 && expAttn) expAttn.classList.add("acad-layer-hit");
-      } else if (u < 0.54) {
-        const p = easeOutCubic((u - 0.34) / 0.2);
-        setPulse(788, 368 - 26 * p, 1);
-        if (expDelta) expDelta.classList.add("acad-layer-hit");
+      if (u < 0.38) {
+        const p = easeOutCubic(u / 0.38);
+        setPulse(772 + 52 * p, 310.5, u < 0.08 ? u / 0.08 : 1);
+        if (u > 0.25 && expAttn) expAttn.classList.add("acad-layer-hit");
+      } else if (u < 0.68) {
         if (expAttn) expAttn.classList.add("acad-layer-hit");
+        if (expDelta) expDelta.classList.add("acad-layer-hit");
+        if (gNoise) gNoise.classList.add("acad-tok-pop");
+        const p = easeOutCubic((u - 0.38) / 0.3);
+        setPulse(898, 296 - 26 * p, 1);
       } else {
         if (expAttn) expAttn.classList.add("acad-layer-hit");
-        const p = easeOutCubic((u - 0.54) / 0.36);
-        const y = 200 - 74 * Math.min(1, p);
-        setPulse(788, y, u > 0.9 ? (1 - u) / 0.1 : 1);
-
-        if (y <= 190 && ticks[0]) ticks[0].classList.add("acad-tick-lit");
-        if (y <= 173 && ticks[1]) ticks[1].classList.add("acad-tick-lit");
-        if (y <= 156 && ticks[2]) ticks[2].classList.add("acad-tick-lit");
-        if (y <= 139 && ticks[3]) ticks[3].classList.add("acad-tick-lit");
-        if (u >= 0.78 && actOut) actOut.classList.add("acad-tok-pop");
+        if (actOut) actOut.classList.add("acad-tok-pop");
+        const p = easeOutCubic((u - 0.68) / 0.32);
+        setPulse(881 + 20 * p, 253, 1 - p);
       }
     }
 
@@ -2489,47 +2431,47 @@ function initArchitectureBlueprint() {
 }
 
 /* ==========================================================================
-   Figure 6 — Interactive Attention Masking Board (FDM / IDM / Inference)
+   Figure 10 — Paper-Aligned Interactive Attention Masking Board
    ========================================================================== */
 
 const ATTN_PALETTE = {
-  ctx: { fill: "#dcead2", stroke: "#97ad89" },
-  txt: { fill: "#f2e2c2", stroke: "#bda57c" },
-  fast: { fill: "#ddd0c4", stroke: "#a39181" },
-  img: { fill: "#f7d7df", stroke: "#c894a1" },
-  act: { fill: "#eec49a", stroke: "#bc8755" },
+  ctx: { fill: "#f7f1cf", stroke: "#b7b0a2" },
+  txt: { fill: "#eadcc9", stroke: "#b7b0a2" },
+  fast: { fill: "#dbc5b5", stroke: "#b7b0a2" },
+  img: { fill: "#f4dde0", stroke: "#b7b0a2" },
+  act: { fill: "#eac6a3", stroke: "#b7b0a2" },
 };
 
 const ATTN_DEFAULT_NOTE =
-  '<strong>Full-attention layers shown</strong> (Qwen3.5 3:1 hybrid backbone; expert state token <em>q<sub>t</sub></em> omitted) &middot; Hover any query block to inspect its attention mask, or toggle optional stages in <em>Inference</em>.';
+  "<strong>Full-attention layers shown</strong> (expert state token omitted) &middot; Hover any query block to inspect its visible K/V connections, or toggle optional stages in <em>Inference</em>.";
 
 const ATTN_NOTES = {
   "fdm:ctx":
-    "<strong>FDM &middot; Context Prefix Queries:</strong> Causal self-attention across execution history (&le;32 frames), synchronized step-<em>t</em> camera views, task instruction, and robot state.",
+    "<strong>FDM &middot; Context prefix:</strong> Causal self-attention across execution history (&le;32 frames), task specification, synchronized step-<em>t</em> views, and state.",
   "fdm:txt":
-    "<strong>FDM &middot; Text Reasoning Queries:</strong> Autoregressively attend to the context prefix and preceding reasoning tokens (Memory &rarr; Scene Caption &rarr; Subtask).",
+    "<strong>FDM &middot; Text reasoning:</strong> Autoregressively attends to Context prefix and preceding reasoning tokens (Memory &rarr; Scene Caption &rarr; Subtask).",
   "fdm:fast":
-    "<strong>FDM &middot; FAST Action Queries:</strong> Discrete action tokens precede future views in action-first training, attending causally to Context, Text reasoning, and prior FAST tokens.",
+    "<strong>FDM &middot; FAST tokens:</strong> Discrete action tokens precede future images in action-first training, attending causally to Context, Text reasoning, and prior FAST tokens.",
   "fdm:img":
-    "<strong>FDM &middot; Future Image Queries (IBQ):</strong> Predict visual consequences at <em>t + H</em> conditioned causally on Context, Text reasoning, and preceding FAST action tokens.",
+    "<strong>FDM &middot; Image tokens:</strong> Predict future visual states at <em>t + H</em> conditioned causally on Context, Text reasoning, and preceding FAST action tokens.",
   "fdm:act":
-    "<strong>FDM &middot; Action Expert Queries:</strong> Restricted to VLM tokens before the action-start marker (<strong>Context + Text</strong>) with 2&times;2 bidirectional chunk attention; teacher-forced FAST &amp; future Images (<strong>&times;</strong>) are excluded.",
+    "<strong>FDM &middot; Action embeddings:</strong> Restricted to VLM tokens before the discrete action-start marker (<strong>Context + Text</strong>) with bidirectional chunk attention; teacher-forced FAST &amp; future Images (<strong>&times;</strong>) are excluded.",
   "idm:ctx":
-    "<strong>IDM &middot; Context Prefix Queries:</strong> Causal self-attention across execution history (&le;32 frames), synchronized step-<em>t</em> camera views, task instruction, and robot state.",
+    "<strong>IDM &middot; Context prefix:</strong> Causal self-attention across execution history (&le;32 frames), task specification, synchronized step-<em>t</em> views, and state.",
   "idm:txt":
-    "<strong>IDM &middot; Text Reasoning Queries:</strong> Autoregressively attend to the context prefix and preceding reasoning tokens before imagining target future frames.",
+    "<strong>IDM &middot; Text reasoning:</strong> Autoregressively attends to Context prefix and preceding reasoning tokens before envisioning target future frames.",
   "idm:img":
-    "<strong>IDM &middot; Future Image Queries (IBQ):</strong> Placed <em>before</em> actions in future-first training, envisioning target visual states at <em>t + H</em> from Context and Text reasoning.",
+    "<strong>IDM &middot; Image tokens:</strong> Placed <em>before</em> actions in future-first training, predicting target visual states at <em>t + H</em> from Context and Text reasoning.",
   "idm:fast":
-    "<strong>IDM &middot; FAST Action Queries:</strong> Inverse-dynamics discrete action tokens attend causally to Context, Text reasoning, and the preceding teacher-forced future-image tokens.",
+    "<strong>IDM &middot; FAST tokens:</strong> Inverse-dynamics discrete action tokens attend causally to Context, Text reasoning, and preceding teacher-forced future-image tokens.",
   "idm:act":
-    "<strong>IDM &middot; Action Expert Queries:</strong> Future-image tokens precede the action marker and remain <strong>visible</strong> in <em>Z<sub>t</sub></em> to guide flow denoising; only teacher-forced FAST tokens (<strong>&times;</strong>) are excluded.",
+    "<strong>IDM &middot; Action embeddings:</strong> Future-image tokens precede the action marker and remain <strong>visible</strong> to guide flow denoising; only teacher-forced FAST tokens (<strong>&times;</strong>) are excluded.",
   "inf:ctx":
-    "<strong>Inference &middot; Context Prefix Queries:</strong> Prefilled in a single pass and cached in K/V memory across autoregressive decoding and multi-step Euler ODE integration.",
+    "<strong>Inference &middot; Context prefix:</strong> Prefilled once and cached in K/V memory across autoregressive decoding and Euler ODE integration.",
   "inf:txt":
-    "<strong>Inference &middot; Text Reasoning Queries (Optional):</strong> Decoded before action generation when explicit memory/subtask reasoning is enabled; skipped in direct reactive control.",
+    "<strong>Inference &middot; Text Reasoning (optional):</strong> Generated before action decoding when task-level disambiguation or multi-step tracking is enabled; omitted in direct 128.6 ms control.",
   "inf:img":
-    "<strong>Inference &middot; Future Image Queries (Optional):</strong> Generated before the action expert in future-first (IDM) foresight mode; omitted in action-first and direct deployment.",
+    "<strong>Inference &middot; Image tokens (optional):</strong> Decoded before the action expert in future-first (IDM) mode; omitted by default at real-robot deployment to minimize latency.",
 };
 
 function initAttentionMaskBoard() {
@@ -2540,7 +2482,6 @@ function initAttentionMaskBoard() {
   const svgIdm = document.getElementById("attn-svg-idm");
   const svgInf = document.getElementById("attn-svg-inf");
   const readout = document.getElementById("attn-readout");
-  const modeTag = document.getElementById("attn-inf-mode");
   const optBtns = Array.from(board.querySelectorAll("[data-attn-opt]"));
 
   const state = { text: true, images: true };
@@ -2556,15 +2497,15 @@ function initAttentionMaskBoard() {
 
   const getInfActNote = () => {
     if (state.text && state.images) {
-      return "<strong>Inference &middot; Action Expert Queries:</strong> Reuses cached VLM K/V (<strong>Context + Text + Images</strong>) across Euler ODE steps (&tau;: 1 &rarr; 0) with bidirectional chunk attention, matching IDM training.";
+      return "<strong>Inference &middot; Action embeddings:</strong> Reads cached VLM K/V (<strong>Context + Text + Images</strong>) across Euler steps (&tau;: 1 &rarr; 0) with bidirectional chunk attention, matching IDM training.";
     }
     if (state.text && !state.images) {
-      return "<strong>Inference &middot; Action Expert Queries (Action-First):</strong> Future images omitted; reuses cached <strong>Context + Text</strong> K/V across Euler ODE steps (&tau;: 1 &rarr; 0), matching FDM training's visible context.";
+      return "<strong>Inference &middot; Action embeddings (Default w/ Text &middot; 764.5 ms):</strong> Future images omitted; reads cached <strong>Context + Text</strong> K/V across Euler steps, matching FDM training.";
     }
     if (!state.text && state.images) {
-      return "<strong>Inference &middot; Action Expert Queries (Visual Foresight):</strong> Text omitted; conditions continuous flow denoising on cached <strong>Context + Future Image</strong> K/V and bidirectional chunk attention.";
+      return "<strong>Inference &middot; Action embeddings (Visual Foresight):</strong> Text omitted; conditions continuous flow denoising on cached <strong>Context + Future Image</strong> K/V.";
     }
-    return "<strong>Inference &middot; Action Expert Queries (Direct &middot; 128.6 ms):</strong> Both optional stages omitted; integrates continuous actions immediately from <strong>Context Prefix</strong> K/V alone.";
+    return "<strong>Inference &middot; Action embeddings (Direct &middot; 128.6 ms):</strong> Both optional stages omitted; denoises continuous actions immediately from <strong>Context prefix</strong> K/V alone.";
   };
 
   const renderMatrix = (svg, panelKey, blocks, cfg) => {
@@ -2589,47 +2530,37 @@ function initAttentionMaskBoard() {
     const colsLayer = el("g");
 
     const colLabelNodes = new Map();
-    const outlineNodes = new Map();
 
     blocks.forEach((b) => {
       const gRow = el("g", { class: "attn-row-group", "data-block": b.key });
       const pal = ATTN_PALETTE[b.key];
 
-      // Left row label (1 or 2 lines, vertically centered on block)
+      // Left row label (2 or 3 centered/right-aligned lines matching paper)
       const midY = Y0 + (b.start + b.count / 2) * P;
-      if (b.rowLines.length === 2) {
-        const t1 = el("text", {
-          x: X0 - 7,
-          y: midY - 2.6,
+      const lines = b.rowLines || [];
+      const lineStep = 10.6;
+      const startY = midY - ((lines.length - 1) * lineStep) / 2 + 3.2;
+      lines.forEach((lineTxt, li) => {
+        const isOpt = lineTxt.startsWith("(");
+        const tLine = el("text", {
+          x: X0 - 8,
+          y: startY + li * lineStep,
           "text-anchor": "end",
-          "font-family": "Literata, Georgia, serif",
-          "font-size": "9.8",
-          fill: "#262420",
+          "font-family": "Newsreader, Literata, Georgia, serif",
+          "font-size": isOpt ? "9.2" : "10.2",
+          fill: isOpt ? "#5d5850" : "#1f1d19",
         });
-        t1.textContent = b.rowLines[0];
-        gRow.appendChild(t1);
-
-        const isOpt = b.rowLines[1].startsWith("(");
-        const t2 = el("text", {
-          x: X0 - 7,
-          y: midY + 9.0,
-          "text-anchor": "end",
-          "font-family": "Literata, Georgia, serif",
-          "font-size": isOpt ? "8.5" : "9.8",
-          "font-style": isOpt ? "italic" : "normal",
-          fill: isOpt ? "#746f66" : "#262420",
-        });
-        t2.textContent = b.rowLines[1];
-        gRow.appendChild(t2);
-      }
+        tLine.textContent = lineTxt;
+        gRow.appendChild(tLine);
+      });
 
       // Matrix cells for rows in block b
       for (let r = b.start; r < b.start + b.count; r += 1) {
         for (let c = 0; c < totalN; c += 1) {
           const cb = tokBlock[c];
-          const cx = X0 + c * P + 0.9;
-          const cy = Y0 + r * P + 0.9;
-          const cw = P - 1.8;
+          const cx = X0 + c * P + 0.7;
+          const cy = Y0 + r * P + 0.7;
+          const cw = P - 1.4;
 
           let stateCell = "empty";
           if (b.isVlm) {
@@ -2649,10 +2580,10 @@ function initAttentionMaskBoard() {
                 y: cy,
                 width: cw,
                 height: cw,
-                rx: 1.7,
+                rx: 0.8,
                 fill: pal.fill,
                 stroke: pal.stroke,
-                "stroke-width": 0.85,
+                "stroke-width": 0.75,
               })
             );
           } else if (stateCell === "ex") {
@@ -2663,21 +2594,21 @@ function initAttentionMaskBoard() {
                 y: cy,
                 width: cw,
                 height: cw,
-                rx: 1.7,
-                fill: "#fffefb",
-                stroke: "#d6cfc3",
-                "stroke-width": 0.85,
+                rx: 0.8,
+                fill: "#fcfbf8",
+                stroke: "#c8c2b6",
+                "stroke-width": 0.75,
               })
             );
             const mx = X0 + (c + 0.5) * P;
             const my = Y0 + (r + 0.5) * P;
-            const d = 2.45;
+            const d = 2.2;
             gRow.appendChild(
               el("path", {
                 class: "attn-ex-cross",
                 d: `M ${mx - d} ${my - d} L ${mx + d} ${my + d} M ${mx + d} ${my - d} L ${mx - d} ${my + d}`,
-                stroke: "#7a7368",
-                "stroke-width": 1.2,
+                stroke: "#857e73",
+                "stroke-width": 1.05,
                 "stroke-linecap": "round",
               })
             );
@@ -2688,10 +2619,10 @@ function initAttentionMaskBoard() {
                 y: cy,
                 width: cw,
                 height: cw,
-                rx: 1.7,
-                fill: "#faf8f3",
-                stroke: "#e6e1d6",
-                "stroke-width": 0.8,
+                rx: 0.8,
+                fill: "#faf9f5",
+                stroke: "#cbc5b9",
+                "stroke-width": 0.7,
               })
             );
           }
@@ -2715,20 +2646,18 @@ function initAttentionMaskBoard() {
         y: Y0 + b.start * P - 0.5,
         width: totalN * P + 1,
         height: b.count * P + 1,
-        rx: 2.5,
+        rx: 2,
         fill: "none",
-        stroke: "#1f4b6e",
-        "stroke-width": 1.4,
+        stroke: "#2b2620",
+        "stroke-width": 1.35,
       });
       outlineLayer.appendChild(outline);
-      outlineNodes.set(b.key, outline);
 
       gRow.addEventListener("mouseenter", () => {
         svg.classList.add("has-hover");
         gRow.classList.add("is-hovered");
         outline.style.opacity = "1";
 
-        // Highlight visible column headers for this query block
         blocks.forEach((cb) => {
           const colNode = colLabelNodes.get(cb.key);
           if (!colNode) return;
@@ -2764,14 +2693,14 @@ function initAttentionMaskBoard() {
       rowsLayer.appendChild(gRow);
     });
 
-    // Block divider hairlines + crisp dark Action Expert boundary
+    // Block divider hairlines + crisp Action Expert boundary (matching paper)
     for (let i = 1; i < blocks.length; i += 1) {
       const b = blocks[i];
       const isExp = !b.isVlm;
       const posX = X0 + b.start * P;
       const posY = Y0 + b.start * P;
-      const stroke = isExp ? "#2c2924" : "#b7b0a2";
-      const sw = isExp ? 1.45 : 0.95;
+      const stroke = isExp ? "#524c45" : "#a9a295";
+      const sw = isExp ? 1.4 : 0.95;
 
       divLayer.appendChild(
         el("line", {
@@ -2795,19 +2724,18 @@ function initAttentionMaskBoard() {
       );
     }
 
-    // Bottom column labels
-    const colBaseY = Y0 + totalN * P + 14;
+    // Bottom column labels (serif matching paper)
+    const colBaseY = Y0 + totalN * P + 15;
     blocks.forEach((b) => {
       const gCol = el("g", { class: "attn-col-lbl" });
       const midX = X0 + (b.start + b.count / 2) * P;
       const t = el("text", {
         x: midX,
-        y: colBaseY,
+        y: b.colSub ? colBaseY - 3 : colBaseY,
         "text-anchor": "middle",
-        "font-family": "Inter, -apple-system, sans-serif",
-        "font-size": "8.9",
-        "letter-spacing": "-0.01em",
-        fill: "#3a3630",
+        "font-family": "Newsreader, Literata, Georgia, serif",
+        "font-size": "9.8",
+        fill: "#1f1d19",
       });
       t.textContent = b.colLabel;
       gCol.appendChild(t);
@@ -2815,12 +2743,11 @@ function initAttentionMaskBoard() {
       if (b.colSub) {
         const ts = el("text", {
           x: midX,
-          y: colBaseY + 9.4,
+          y: colBaseY + 7.5,
           "text-anchor": "middle",
-          "font-family": "Literata, Georgia, serif",
-          "font-size": "8.0",
-          "font-style": "italic",
-          fill: "#78736a",
+          "font-family": "Newsreader, Literata, Georgia, serif",
+          "font-size": "8.8",
+          fill: "#5d5850",
         });
         ts.textContent = b.colSub;
         gCol.appendChild(ts);
@@ -2829,51 +2756,6 @@ function initAttentionMaskBoard() {
       colLabelNodes.set(b.key, gCol);
       colsLayer.appendChild(gCol);
     });
-
-    // Dynamic K/V cache summary pill at the bottom of Inference panel
-    if (panelKey === "inf") {
-      const parts = ["Context"];
-      if (state.text) parts.push("Text");
-      if (state.images) parts.push("Images");
-      const rhs = `${parts.join(" + ")}${parts.length === 1 ? " only" : ""}`;
-
-      const pillG = el("g");
-      pillG.appendChild(
-        el("rect", {
-          x: 16,
-          y: 214,
-          width: 242,
-          height: 18.5,
-          rx: 9.25,
-          fill: "#f3f7fa",
-          stroke: "#cbd8e5",
-          "stroke-width": 1,
-        })
-      );
-      const pt = el("text", {
-        x: 137,
-        y: 226.2,
-        "text-anchor": "middle",
-        "font-family": "Inter, sans-serif",
-        "font-size": "9.3",
-        "font-weight": "600",
-        fill: "#1f4b6e",
-      });
-      const tPre = el("tspan", {});
-      tPre.textContent = "Visible ";
-      const tZ = el("tspan", { "font-family": "Literata, Georgia, serif", "font-style": "italic", "font-size": "10.2" });
-      tZ.textContent = "Z";
-      const tSub = el("tspan", { dy: "2", "font-size": "7.2" });
-      tSub.textContent = "t";
-      const tRest = el("tspan", { dy: "-2" });
-      tRest.textContent = ` \u2190 ${rhs}`;
-      pt.appendChild(tPre);
-      pt.appendChild(tZ);
-      pt.appendChild(tSub);
-      pt.appendChild(tRest);
-      pillG.appendChild(pt);
-      colsLayer.appendChild(pillG);
-    }
 
     svg.appendChild(rowsLayer);
     svg.appendChild(divLayer);
@@ -2889,9 +2771,9 @@ function initAttentionMaskBoard() {
       infBlocks.push({
         key: "txt",
         count: 2,
-        rowLines: ["Text reasoning", "(optional)"],
+        rowLines: ["Text", "Reasoning", "(optional)"],
         colLabel: "Text",
-        colSub: "(opt.)",
+        colSub: "(optional)",
         isVlm: true,
       });
     }
@@ -2901,7 +2783,7 @@ function initAttentionMaskBoard() {
         count: 2,
         rowLines: ["Image tokens", "(optional)"],
         colLabel: "Images",
-        colSub: "(opt.)",
+        colSub: "(optional)",
         isVlm: true,
       });
     }
@@ -2913,14 +2795,12 @@ function initAttentionMaskBoard() {
       isVlm: false,
     });
 
-    renderMatrix(svgInf, "inf", infBlocks, { X0: 86, Y0: 6, P: 19, viewW: 268 });
-
-    if (modeTag) {
-      if (state.text && state.images) modeTag.textContent = "Text + Images";
-      else if (state.text) modeTag.textContent = "Text only";
-      else if (state.images) modeTag.textContent = "Images only";
-      else modeTag.textContent = "Direct (128.6 ms)";
-    }
+    const infN = infBlocks.reduce((s, b) => s + b.count, 0);
+    const P = 18.5;
+    // Center smaller matrices cleanly when optional blocks are toggled off
+    const X0 = 76 + ((9 - infN) * P) / 2;
+    const Y0 = 6 + ((9 - infN) * P) / 2;
+    renderMatrix(svgInf, "inf", infBlocks, { X0, Y0, P, viewW: 280 });
   };
 
   renderMatrix(
@@ -2947,7 +2827,7 @@ function initAttentionMaskBoard() {
       },
       { key: "act", count: 2, rowLines: ["Action", "embeddings"], colLabel: "Actions", isVlm: false },
     ],
-    { X0: 68, Y0: 6, P: 19, viewW: 280 }
+    { X0: 70, Y0: 6, P: 18.5, viewW: 280 }
   );
 
   renderMatrix(
@@ -2967,7 +2847,7 @@ function initAttentionMaskBoard() {
       },
       { key: "act", count: 2, rowLines: ["Action", "embeddings"], colLabel: "Actions", isVlm: false },
     ],
-    { X0: 68, Y0: 6, P: 19, viewW: 280 }
+    { X0: 70, Y0: 6, P: 18.5, viewW: 280 }
   );
 
   renderInference();
