@@ -413,7 +413,23 @@ function initRailScrollSpy() {
 }
 
 function initHeroShowcase() {
-  const videoPane = document.getElementById("hero-video-pane");
+  const teaserScene = document.querySelector(".teaser-scene");
+  const teaserSticky = document.getElementById("teaser-sticky");
+  const teaserPane = document.getElementById("teaser-video-pane");
+  const teaserVid = document.getElementById("teaser-video-el");
+  const teaserVeil = document.getElementById("teaser-veil");
+  const teaserCtrls = document.getElementById("teaser-ctrls");
+  const teaserMuteBtn = document.getElementById("teaser-mute-btn");
+  const teaserPlayBtn = document.getElementById("teaser-play-btn");
+  const enterPaperBtn = document.getElementById("enter-paper-btn");
+  const monographStage = document.getElementById("paper");
+  const monographShell = monographStage ? monographStage.querySelector(".monograph-shell") : null;
+  const docHeader = monographStage ? monographStage.querySelector(".doc-header") : null;
+
+  const overviewPane = document.getElementById("hero-video-pane");
+  const overviewVid = document.getElementById("overview-video-el");
+  const overviewCover = document.getElementById("overview-cover");
+  const overviewPlayTrigger = document.getElementById("overview-play-trigger");
 
   document.querySelectorAll(".quad-cell[data-quad-video]").forEach((cell) => {
     const src = cell.getAttribute("data-quad-video");
@@ -438,22 +454,548 @@ function initHeroShowcase() {
     vid.src = src;
   });
 
-    if (videoPane) {
-      const src = videoPane.getAttribute("data-teaser-src");
-      const vid = videoPane.querySelector("video");
-      if (src && vid) {
-        vid.addEventListener("loadeddata", () => videoPane.classList.add("is-ready"), { once: true });
-        vid.addEventListener(
-          "error",
-          () => {
-            videoPane.classList.remove("is-ready");
-            vid.removeAttribute("src");
-          },
-          { once: true }
-        );
-        vid.src = src;
+  let userPausedTeaser = false;
+  let teaserCovered = false;
+  let teaserEnded = false;
+
+  const syncTeaserIcons = () => {
+    if (!teaserVid) return;
+    const ended = teaserEnded || teaserVid.ended;
+    const paused = teaserVid.paused;
+    const muted = teaserVid.muted;
+
+    if (teaserScene) {
+      teaserScene.classList.toggle("is-ended", ended);
+      teaserScene.classList.toggle("is-paused", !ended && paused && userPausedTeaser);
+      teaserScene.classList.toggle("is-sound-on", !muted);
+    }
+    if (teaserPlayBtn) {
+      const icPause = teaserPlayBtn.querySelector(".ic-pause");
+      const icPlay = teaserPlayBtn.querySelector(".ic-play");
+      const icReplay = teaserPlayBtn.querySelector(".ic-replay");
+      if (icPause) icPause.toggleAttribute("hidden", ended || paused);
+      if (icPlay) icPlay.toggleAttribute("hidden", ended || !paused);
+      if (icReplay) icReplay.toggleAttribute("hidden", !ended);
+      teaserPlayBtn.setAttribute(
+        "aria-label",
+        ended ? "Replay teaser" : paused ? "Play teaser" : "Pause teaser"
+      );
+      teaserPlayBtn.title = ended ? "Replay teaser" : paused ? "Play teaser" : "Pause teaser";
+    }
+    if (teaserMuteBtn) {
+      const icMuted = teaserMuteBtn.querySelector(".ic-muted");
+      const icSound = teaserMuteBtn.querySelector(".ic-sound");
+      if (icMuted) icMuted.toggleAttribute("hidden", !muted);
+      if (icSound) icSound.toggleAttribute("hidden", muted);
+      teaserMuteBtn.setAttribute("aria-label", muted ? "Unmute teaser" : "Mute teaser");
+    }
+  };
+
+  if (teaserScene && teaserSticky && teaserPane && teaserVid) {
+    const teaserSrc = teaserPane.getAttribute("data-teaser-src");
+    if (teaserSrc) {
+      teaserVid.muted = true;
+      teaserVid.loop = false;
+
+      const replayTeaser = () => {
+        teaserEnded = false;
+        userPausedTeaser = false;
+        if (overviewVid && !overviewVid.paused) overviewVid.pause();
+        teaserPane.classList.add("is-playing");
+        teaserVid.currentTime = 0;
+        teaserVid.play().catch(() => {});
+        syncTeaserIcons();
+      };
+
+      teaserVid.addEventListener(
+        "loadeddata",
+        () => {
+          teaserPane.classList.add("is-ready");
+          if (!userPausedTeaser && !teaserCovered && !teaserEnded && (!overviewVid || overviewVid.paused)) {
+            teaserVid.play().catch(() => {
+              teaserEnded = true;
+              syncTeaserIcons();
+            });
+          }
+          syncTeaserIcons();
+        },
+        { once: true }
+      );
+      teaserVid.addEventListener("playing", () => {
+        teaserEnded = false;
+        teaserPane.classList.add("is-playing");
+        syncTeaserIcons();
+      });
+      teaserVid.addEventListener("play", syncTeaserIcons);
+      teaserVid.addEventListener("pause", syncTeaserIcons);
+      teaserVid.addEventListener("ended", () => {
+        teaserEnded = true;
+        userPausedTeaser = false;
+        syncTeaserIcons();
+      });
+      teaserVid.addEventListener("volumechange", syncTeaserIcons);
+      teaserVid.addEventListener("error", () => {
+        teaserPane.classList.remove("is-playing");
+      });
+      teaserVid.src = teaserSrc;
+
+      const toggleTeaserPlay = () => {
+        if (teaserEnded || teaserVid.ended) {
+          replayTeaser();
+          return;
+        }
+        if (teaserVid.paused) {
+          userPausedTeaser = false;
+          if (overviewVid && !overviewVid.paused) overviewVid.pause();
+          teaserVid.play().catch(() => {});
+        } else {
+          userPausedTeaser = true;
+          teaserVid.pause();
+        }
+        syncTeaserIcons();
+      };
+
+      teaserVid.addEventListener("click", toggleTeaserPlay);
+      if (teaserPlayBtn) {
+        teaserPlayBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleTeaserPlay();
+        });
+      }
+      if (teaserMuteBtn) {
+        teaserMuteBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          teaserVid.muted = !teaserVid.muted;
+          if (!teaserVid.muted) {
+            if (overviewVid && !overviewVid.paused) overviewVid.pause();
+            if (teaserEnded || teaserVid.ended) {
+              replayTeaser();
+              return;
+            }
+            if (teaserVid.paused) {
+              userPausedTeaser = false;
+              teaserVid.play().catch(() => {});
+            }
+          }
+          syncTeaserIcons();
+        });
+      }
+
+      /* Velocity-matched cubic Hermite glide + gesture-aware boundary lock:
+         - Downward swipe from Teaser ALWAYS lands cleanly on Monograph masthead (#paper),
+           absorbing leftover macOS trackpad inertia tail so masthead never overshoots.
+         - Upward swipe from inside Monograph ALWAYS catches cleanly at Monograph masthead (#paper),
+           requiring a separate deliberate upward swipe from #paper to return to Teaser. */
+      let activeGlideCancel = null;
+      let isGliding = false;
+      let glideDir = 0;
+
+      /* Post-landing inertia shield (absorbs decaying tail of the SAME trackpad flick) */
+      let shieldDir = 0; // +1 = absorb downward tail at paperTop, -1 = absorb upward tail at paperTop or 0
+      let shieldTargetY = 0;
+      let shieldLastAbsDy = 0;
+      let shieldQuietTimer = null;
+      let shieldMaxTimer = null;
+
+      const clearShield = () => {
+        shieldDir = 0;
+        shieldLastAbsDy = 0;
+        if (shieldQuietTimer) {
+          window.clearTimeout(shieldQuietTimer);
+          shieldQuietTimer = null;
+        }
+        if (shieldMaxTimer) {
+          window.clearTimeout(shieldMaxTimer);
+          shieldMaxTimer = null;
+        }
+      };
+
+      const startShield = (dir, targetY, maxMs = 900, initialAbsDy = 9999) => {
+        clearShield();
+        shieldDir = dir;
+        shieldTargetY = targetY;
+        shieldLastAbsDy = initialAbsDy > 0 ? initialAbsDy : 9999;
+        shieldQuietTimer = window.setTimeout(clearShield, 140);
+        shieldMaxTimer = window.setTimeout(clearShield, maxMs);
+      };
+
+      const smoothGlideTo = (targetY, duration = 740, initVelPxMs = 0, shieldAfterDir = 0) => {
+        if (activeGlideCancel) activeGlideCancel();
+        clearShield();
+        const startY = window.scrollY;
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 2) {
+          if (shieldAfterDir) startShield(shieldAfterDir, targetY);
+          return;
+        }
+
+        let startTime = null;
+        let cancelled = false;
+        let lastGlideTailDy = 9999;
+        isGliding = true;
+        glideDir = delta > 0 ? 1 : -1;
+
+        const signedVel = initVelPxMs * glideDir;
+        const rawM0 = signedVel > 0 ? (signedVel * duration) / Math.abs(delta) : 0.45;
+        const m0 = Math.min(1.25, Math.max(0.45, rawM0));
+
+        const cleanupListeners = () => {
+          window.removeEventListener("wheel", onGlideWheel);
+          window.removeEventListener("touchstart", cancelUser);
+          window.removeEventListener("pointerdown", cancelUser);
+          window.removeEventListener("keydown", cancelUser);
+        };
+
+        const cancelUser = () => {
+          if (cancelled) return;
+          cancelled = true;
+          isGliding = false;
+          glideDir = 0;
+          activeGlideCancel = null;
+          cleanupListeners();
+        };
+
+        const finishGlide = () => {
+          if (cancelled) return;
+          cancelled = true;
+          isGliding = false;
+          glideDir = 0;
+          activeGlideCancel = null;
+          cleanupListeners();
+          if (shieldAfterDir) {
+            startShield(shieldAfterDir, targetY, 900, lastGlideTailDy);
+          }
+        };
+
+        const onGlideWheel = (e) => {
+          /* Yield immediately if user deliberately reverses direction */
+          if (glideDir > 0 && e.deltaY < -6) {
+            cancelUser();
+            return;
+          }
+          if (glideDir < 0 && e.deltaY > 6) {
+            cancelUser();
+            return;
+          }
+          lastGlideTailDy = Math.abs(e.deltaY);
+          e.preventDefault();
+        };
+
+        activeGlideCancel = cancelUser;
+        window.addEventListener("wheel", onGlideWheel, { passive: false });
+        window.addEventListener("touchstart", cancelUser, { passive: true, once: true });
+        window.addEventListener("pointerdown", cancelUser, { passive: true, once: true });
+        window.addEventListener("keydown", cancelUser, { passive: true, once: true });
+
+        const step = (ts) => {
+          if (cancelled) return;
+          if (startTime === null) startTime = ts;
+          const t = Math.min(1, (ts - startTime) / duration);
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const s = (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2);
+          window.scrollTo({
+            top: Math.round(startY + delta * s),
+            behavior: "instant"
+          });
+          if (t < 1) {
+            window.requestAnimationFrame(step);
+          } else {
+            finishGlide();
+          }
+        };
+        window.requestAnimationFrame(step);
+      };
+
+      if (enterPaperBtn) {
+        enterPaperBtn.addEventListener("click", () => {
+          enterPaperBtn.blur();
+          const targetY = monographStage ? monographStage.offsetTop : window.innerHeight;
+          smoothGlideTo(targetY, 780, 0.35, 1);
+        });
+      }
+
+      const railBrand = document.querySelector(".rail-brand");
+      if (railBrand) {
+        railBrand.addEventListener("click", (e) => {
+          const isSticky = window.getComputedStyle(teaserSticky).position === "sticky";
+          if (!isSticky) return;
+          e.preventDefault();
+          smoothGlideTo(0, 780, -0.35, -1);
+        });
+      }
+
+      const smoothstep = (edge0, edge1, x) => {
+        const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      let rafPending = false;
+      let lastScrollY = window.scrollY;
+      let lastScrollTime = performance.now();
+      let scrollVelPxMs = 0;
+      let lastScrollDir = 1;
+
+      /* Gesture tracking across continuous wheel streams */
+      let gestureActive = false;
+      let gestureStartY = 0;
+      let gestureQuietTimer = null;
+      let downPullAccum = 0;
+      let upPullAccum = 0;
+
+      const resetGesture = () => {
+        gestureActive = false;
+        downPullAccum = 0;
+        upPullAccum = 0;
+        gestureQuietTimer = null;
+      };
+
+      const onZoneWheel = (e) => {
+        if (isGliding) return;
+        const isSticky = window.getComputedStyle(teaserSticky).position === "sticky";
+        const paperTop = monographStage ? monographStage.offsetTop : window.innerHeight;
+        if (!isSticky || paperTop <= 0) return;
+
+        const y = window.scrollY;
+        const dy = e.deltaY;
+        const absDy = Math.abs(dy);
+        if (absDy < 0.5) return;
+
+        /* 1. Handle active post-landing / boundary-catch inertia shield */
+        if (shieldDir !== 0) {
+          const sameDir = (shieldDir > 0 && dy > 0) || (shieldDir < 0 && dy < 0);
+          if (!sameDir) {
+            /* User reversed direction -> break shield immediately */
+            clearShield();
+          } else {
+            /* Detect a deliberate NEW impulse vs decaying inertia tail:
+               Only break shield early if deltaY spikes sharply above the decaying tail */
+            const isFreshImpulse = shieldLastAbsDy < 9000 && absDy > Math.max(24, shieldLastAbsDy * 2.1);
+            if (isFreshImpulse) {
+              clearShield();
+            } else {
+              e.preventDefault();
+              shieldLastAbsDy = Math.min(shieldLastAbsDy, absDy);
+              if (shieldQuietTimer) window.clearTimeout(shieldQuietTimer);
+              shieldQuietTimer = window.setTimeout(clearShield, 150);
+              if (Math.abs(window.scrollY - shieldTargetY) > 1) {
+                window.scrollTo({ top: shieldTargetY, behavior: "instant" });
+              }
+              return;
+            }
+          }
+        }
+
+        /* 2. Track where this continuous wheel gesture originated */
+        if (!gestureActive) {
+          gestureActive = true;
+          gestureStartY = y;
+          downPullAccum = 0;
+          upPullAccum = 0;
+        }
+        if (gestureQuietTimer) window.clearTimeout(gestureQuietTimer);
+        gestureQuietTimer = window.setTimeout(resetGesture, 160);
+
+        /* 3. Scrolling DOWN inside Teaser / dissolve zone:
+              Catch early (before big swipes can overshoot) and glide cleanly onto #paper */
+        if (dy > 0 && y < paperTop - 4) {
+          upPullAccum = 0;
+          downPullAccum += dy;
+          if (y >= 18 || downPullAccum >= 24 || y + dy >= paperTop - 4) {
+            e.preventDefault();
+            downPullAccum = 0;
+            const remainingFrac = Math.max(0.15, (paperTop - y) / paperTop);
+            const dur = Math.round(540 + remainingFrac * 240);
+            const initVel = Math.max(0.45, Math.min(1.15, Math.abs(scrollVelPxMs) || dy / 36));
+            smoothGlideTo(paperTop, dur, initVel, 1);
+          }
+          return;
+        }
+
+        /* 4. Scrolling UP from inside the Monograph (gesture started below masthead):
+              Hard-catch cleanly right at #paper so user can inspect masthead without
+              accidentally pulling into the Teaser! */
+        if (dy < 0 && gestureStartY > paperTop + 12) {
+          if (y + dy <= paperTop + 2) {
+            e.preventDefault();
+            window.scrollTo({ top: paperTop, behavior: "instant" });
+            startShield(-1, paperTop, 900, absDy);
+            resetGesture();
+          }
+          return;
+        }
+
+        /* 5. Deliberate NEW upward gesture starting AT or ABOVE the masthead:
+              Smoothly return to full-screen Teaser (y = 0) */
+        if (dy < 0 && y <= paperTop + 12 && y > 4) {
+          downPullAccum = 0;
+          upPullAccum += absDy;
+          if (paperTop - y >= 42 || upPullAccum >= 48) {
+            e.preventDefault();
+            upPullAccum = 0;
+            const remainingFrac = Math.max(0.15, y / paperTop);
+            const dur = Math.round(540 + remainingFrac * 240);
+            const initVel = Math.max(0.45, Math.min(1.15, Math.abs(scrollVelPxMs) || absDy / 36));
+            smoothGlideTo(0, dur, -initVel, -1);
+          }
+        }
+      };
+
+      window.addEventListener("wheel", onZoneWheel, { passive: false });
+
+      /* Gentle fallback settle only if user dragged scrollbar and released mid-transition */
+      let settleTimer = null;
+      const scheduleFallbackSettle = () => {
+        if (settleTimer) window.clearTimeout(settleTimer);
+        if (isGliding || shieldDir !== 0) return;
+        const isSticky = window.getComputedStyle(teaserSticky).position === "sticky";
+        const paperTop = monographStage ? monographStage.offsetTop : window.innerHeight;
+        const y = window.scrollY;
+        if (!isSticky || paperTop <= 0 || y <= 8 || y >= paperTop - 8) return;
+
+        settleTimer = window.setTimeout(() => {
+          settleTimer = null;
+          if (isGliding || shieldDir !== 0) return;
+          const curY = window.scrollY;
+          const curTop = monographStage ? monographStage.offsetTop : window.innerHeight;
+          if (curY <= 8 || curY >= curTop - 8) return;
+          const ratio = curY / curTop;
+          const targetY = lastScrollDir >= 0 ? (ratio >= 0.08 ? curTop : 0) : ratio <= 0.85 ? 0 : curTop;
+          const distFrac = Math.abs(targetY - curY) / Math.max(1, curTop);
+          smoothGlideTo(targetY, Math.round(480 + distFrac * 260), 0.35 * (targetY > curY ? 1 : -1));
+        }, 140);
+      };
+
+      const updateScene = () => {
+        rafPending = false;
+        const isSticky = window.getComputedStyle(teaserSticky).position === "sticky";
+        const paperTop = monographStage ? monographStage.offsetTop : window.innerHeight;
+        const y = window.scrollY;
+        const now = performance.now();
+        const dt = Math.max(1, now - lastScrollTime);
+
+        if (Math.abs(y - lastScrollY) > 0.5) {
+          scrollVelPxMs = (y - lastScrollY) / dt;
+          lastScrollDir = y > lastScrollY ? 1 : -1;
+          lastScrollY = y;
+          lastScrollTime = now;
+        }
+
+        if (!isSticky || paperTop <= 0) {
+          teaserPane.style.transform = "";
+          teaserPane.style.filter = "";
+          if (teaserVeil) teaserVeil.style.opacity = "";
+          if (teaserCtrls) teaserCtrls.style.opacity = "";
+          if (monographShell) monographShell.style.opacity = "";
+          if (docHeader) docHeader.style.transform = "";
+          teaserScene.classList.remove("is-covered");
+          return;
+        }
+
+        const p = Math.min(1.2, Math.max(0, y / paperTop));
+        const veilP = smoothstep(0.06, 0.72, p);
+        const blurPx = smoothstep(0.04, 0.72, p) * 14;
+        const scale = 1 + smoothstep(0, 0.85, p) * 0.042;
+        const shellOpacity = smoothstep(0.22, 0.76, p);
+        const liftPx = (1 - smoothstep(0.24, 0.86, p)) * 26;
+
+        if (p <= 0.002) {
+          teaserPane.style.transform = "";
+          teaserPane.style.filter = "";
+          if (teaserVeil) teaserVeil.style.opacity = "0";
+          if (teaserCtrls) teaserCtrls.style.opacity = "";
+        } else {
+          teaserPane.style.transform = `scale(${scale.toFixed(4)})`;
+          teaserPane.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(2)}px)` : "";
+          if (teaserVeil) teaserVeil.style.opacity = veilP.toFixed(3);
+          const uiFade = 1 - smoothstep(0.02, 0.22, p);
+          if (teaserCtrls) {
+            teaserCtrls.style.opacity = uiFade < 0.99 ? (uiFade * 0.34).toFixed(3) : "";
+          }
+        }
+
+        if (enterPaperBtn) {
+          enterPaperBtn.classList.toggle("is-hidden", p > 0.1);
+        }
+
+        if (monographShell) {
+          monographShell.style.opacity = p >= 0.86 ? "" : shellOpacity.toFixed(3);
+        }
+        if (docHeader) {
+          docHeader.style.transform = p >= 0.88 ? "" : `translate3d(0, ${liftPx.toFixed(1)}px, 0)`;
+        }
+
+        const nowCovered = y >= paperTop + 16;
+        if (nowCovered !== teaserCovered) {
+          teaserCovered = nowCovered;
+          teaserScene.classList.toggle("is-covered", teaserCovered);
+          if (teaserCovered) {
+            teaserVid.pause();
+          } else if (!teaserEnded && !userPausedTeaser && (!overviewVid || overviewVid.paused)) {
+            teaserVid.play().catch(() => {});
+          }
+        }
+      };
+
+      const scheduleScene = () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(updateScene);
+        }
+        scheduleFallbackSettle();
+      };
+
+      window.addEventListener("scroll", scheduleScene, { passive: true });
+      window.addEventListener("resize", () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(updateScene);
+        }
+      }, { passive: true });
+      updateScene();
+    }
+  }
+
+  if (overviewPane && overviewVid) {
+    const overviewSrc = overviewPane.getAttribute("data-overview-src");
+    if (overviewSrc) {
+      overviewVid.addEventListener(
+        "loadeddata",
+        () => {
+          overviewPane.classList.add("is-ready");
+        },
+        { once: true }
+      );
+      overviewVid.addEventListener(
+        "error",
+        () => {
+          overviewPane.classList.remove("is-ready");
+          overviewVid.removeAttribute("src");
+        },
+        { once: true }
+      );
+      overviewVid.addEventListener("play", () => {
+        overviewPane.classList.add("has-started");
+        if (teaserVid && !teaserVid.paused) {
+          teaserVid.pause();
+          syncTeaserIcons();
+        }
+      });
+      overviewVid.src = overviewSrc;
+
+      const startOverview = () => {
+        overviewPane.classList.add("has-started");
+        overviewVid.muted = false;
+        overviewVid.play().catch(() => {});
+      };
+
+      if (overviewCover) {
+        overviewCover.addEventListener("click", startOverview);
+      } else if (overviewPlayTrigger) {
+        overviewPlayTrigger.addEventListener("click", startOverview);
       }
     }
+  }
 
   document.querySelectorAll("[data-ft-auto]").forEach((card) => {
     const src = card.getAttribute("data-ft-auto");

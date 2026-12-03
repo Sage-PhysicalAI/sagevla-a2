@@ -118,6 +118,247 @@ a:hover {
 }
 
 /* ==========================================================================
+   0. Full-Viewport Immersive Teaser Scene & Optical Dissolve into Monograph
+   ========================================================================== */
+
+.teaser-scene {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 155svh;
+  background: #0b0e12;
+}
+
+.teaser-scene__sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #0b0e12;
+}
+
+.teaser-scene.is-covered .teaser-scene__sticky {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.teaser-scene__media {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.teaser-scene__vid {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  display: block;
+  background: #0b0e12;
+  cursor: pointer;
+}
+
+/* Instant-Render Title Slate (Mirrors Video Endcard Before Load or On Fallback) */
+.teaser-scene__slate {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0b0e12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 72px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+.teaser-scene__media.is-playing .teaser-scene__slate {
+  opacity: 0;
+}
+
+.teaser-scene__slate-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateY(-6%);
+}
+
+.teaser-scene__slate-brand {
+  font-family: var(--font-display);
+  font-size: clamp(46px, 7.6vw, 112px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #a6cde3;
+}
+
+.teaser-scene__slate-sub {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 2.3vw, 34px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #eef2f6;
+}
+
+.teaser-scene__slate-foot {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 58px;
+  font-family: var(--font-sans);
+  font-size: clamp(12px, 1.15vw, 16.5px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: rgba(214, 221, 230, 0.76);
+}
+
+/* Full-bleed edge-to-edge on standard desktop browser aspect ratios (>= 16:9),
+   anchoring lower caption band cleanly while avoiding sidebars */
+@media (min-aspect-ratio: 16 / 9) {
+  .teaser-scene__vid {
+    object-fit: cover;
+    object-position: center 82%;
+  }
+}
+
+/* Warm archival light veil that dissolves dark cinema into sunlit monograph paper */
+.teaser-scene__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(rgba(31, 75, 110, 0.11) 0.75px, transparent 0.75px),
+    radial-gradient(125% 90% at 50% 100%, #f7f4ec 0%, #efeae0 62%, #e8e1d4 100%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+.teaser-scene__ctrls {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.34;
+  transition: opacity 0.22s ease;
+}
+
+.teaser-scene.is-ended .teaser-scene__ctrls {
+  opacity: 0.6;
+}
+
+.teaser-scene__sticky:hover .teaser-scene__ctrls,
+.teaser-scene__sticky:focus-within .teaser-scene__ctrls,
+.teaser-scene.is-paused .teaser-scene__ctrls,
+.teaser-scene.is-sound-on .teaser-scene__ctrls {
+  opacity: 0.95;
+}
+
+.teaser-scene__btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 13, 18, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.teaser-scene__btn:hover {
+  background: rgba(20, 28, 40, 0.84);
+  border-color: rgba(255, 255, 255, 0.44);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+@keyframes teaserCueBreath {
+  0%, 100% {
+    transform: translate(-50%, 0);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate(-50%, 3px);
+    opacity: 0.78;
+  }
+}
+
+.teaser-scene__cue {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 4;
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: teaserCueBreath 2.6s ease-in-out infinite;
+  transition: color 0.18s ease, opacity 0.22s ease;
+}
+
+.teaser-scene__cue:hover {
+  color: #ffffff;
+  animation-play-state: paused;
+  opacity: 1 !important;
+}
+
+.teaser-scene__cue:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.teaser-scene__cue:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.teaser-scene__cue.is-hidden {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.monograph-stage {
+  position: relative;
+  z-index: 10;
+  margin-top: -55svh;
+  background-image:
+    radial-gradient(rgba(31, 75, 110, 0.11) 0.75px, transparent 0.75px),
+    linear-gradient(
+      180deg,
+      rgba(239, 234, 224, 0) 0px,
+      rgba(239, 234, 224, 0.78) 96px,
+      var(--desk) 200px
+    );
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* ==========================================================================
    1. Asymmetric Two-Column Swiss Monograph Grid (Left-Aligned)
    ========================================================================== */
 
@@ -129,8 +370,10 @@ a:hover {
   background-color: var(--paper);
   background-image:
     radial-gradient(960px 460px at 60% 0%, rgba(255, 252, 244, 0.72) 0%, transparent 100%);
+  border-top: 1px solid rgba(21, 21, 19, 0.06);
   border-left: 1px solid rgba(21, 21, 19, 0.085);
   border-right: 1px solid rgba(21, 21, 19, 0.085);
+  box-shadow: 0 -16px 48px rgba(239, 234, 224, 0.55);
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, var(--main-w));
   column-gap: 72px;
@@ -368,16 +611,16 @@ a:hover {
 }
 
 .doc-title {
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
 .doc-title__brand {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(42px, 5vw, 56px);
+  font-size: clamp(32px, 3.6vw, 42px);
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.038em;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   color: #141412;
 }
 
@@ -387,52 +630,33 @@ a:hover {
 
 .doc-title__sub {
   display: block;
-  margin-top: 8px;
+  margin-top: 6px;
   font-family: var(--font-serif);
   font-optical-sizing: auto;
-  font-variation-settings: "opsz" 64;
-  font-size: clamp(25px, 3.1vw, 35px);
+  font-variation-settings: "opsz" 48;
+  font-size: clamp(20px, 2.25vw, 26px);
   font-weight: 400;
-  line-height: 1.24;
-  letter-spacing: -0.018em;
+  line-height: 1.28;
+  letter-spacing: -0.014em;
   color: #242320;
 }
 
-.doc-title__hl {
-  display: inline;
-  background: linear-gradient(
-    180deg,
-    rgba(118, 184, 244, 0.16) 0%,
-    rgba(108, 176, 242, 0.21) 100%
-  );
-  border-radius: 3px;
-  padding: 0.01em 0.18em 0.04em;
-  margin-left: -0.18em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-.doc-title__sub em {
-  font-style: italic;
-  font-weight: 500;
+.doc-title__accent {
   color: var(--accent);
-}
-
-.doc-title__hl em {
-  color: #194263;
+  font-weight: 500;
 }
 
 /* Hero One-Sentence Standfirst Deck */
 .doc-deck {
   font-family: var(--font-body);
   font-optical-sizing: auto;
-  font-size: 18.8px;
+  font-size: 16.8px;
   font-weight: 400;
-  line-height: 1.58;
-  letter-spacing: -0.008em;
+  line-height: 1.56;
+  letter-spacing: -0.006em;
   color: #2f2d28;
-  margin: 0 0 18px;
-  max-width: 870px;
+  margin: 0 0 14px;
+  max-width: 840px;
 }
 
 /* Clean Left-Aligned Team Byline */
@@ -508,7 +732,7 @@ a:hover {
   color: #ffffff;
 }
 
-/* Hero Full-Measure Panoramic Overview Video Stage */
+/* Full-Measure Panoramic Overview Video Stage */
 .overview-cinema {
   border: 1px solid rgba(21, 21, 19, 0.22);
   border-radius: 8px;
@@ -536,12 +760,66 @@ a:hover {
   z-index: 2;
 }
 
-.overview-cinema__stage.is-ready video {
+.overview-cinema__stage.is-ready .overview-cinema__vid {
   display: block;
 }
 
 .overview-cinema__stage.is-ready .overview-cinema__placeholder {
   display: none;
+}
+
+/* Clean Visual Cover + Centered Play Trigger Before First Play (Zero Text) */
+.overview-cinema__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #0d1015;
+  cursor: pointer;
+}
+
+.overview-cinema__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(12, 16, 23, 0.16) 0%, rgba(12, 16, 23, 0.56) 100%),
+    linear-gradient(180deg, rgba(12, 16, 23, 0.08) 0%, rgba(12, 16, 23, 0.36) 100%);
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+
+.overview-cinema__stage.is-ready:not(.has-started) .overview-cinema__cover {
+  display: flex;
+}
+
+.overview-cinema__play-trigger {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  padding: 0 0 0 3px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(14, 20, 29, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease;
+}
+
+.overview-cinema__cover:hover .overview-cinema__play-trigger,
+.overview-cinema__play-trigger:focus-visible {
+  transform: scale(1.08);
+  background: rgba(31, 75, 110, 0.92);
+  border-color: rgba(196, 224, 250, 0.68);
 }
 
 .overview-cinema__placeholder {
@@ -3749,7 +4027,7 @@ body.release-preview .draft-only {
 @media (max-width: 1020px) {
   .monograph-shell {
     grid-template-columns: minmax(0, 1fr);
-    padding: 32px 22px 84px;
+    padding: 28px 22px 84px;
     border-left: none;
     border-right: none;
   }
@@ -3764,7 +4042,29 @@ body.release-preview .draft-only {
   }
 }
 
+@media (hover: none) {
+  .teaser-scene__ctrls {
+    opacity: 0.76;
+  }
+}
+
 @media (max-width: 720px) {
+  .teaser-scene {
+    height: auto;
+  }
+  .teaser-scene__sticky {
+    position: relative;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .teaser-scene__veil,
+  .teaser-scene__cue {
+    display: none;
+  }
+  .monograph-stage {
+    margin-top: 0;
+    background: var(--desk);
+  }
   .doc-title__br {
     display: none;
   }

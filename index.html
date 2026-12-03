@@ -4,10 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SageVLA-A2: Towards Zero-Shot Instruction Following with Autoregressive Context Reasoning</title>
-  <link
-    rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23151513'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='600' font-size='28' fill='%23ffffff'%3EA2%3C/text%3E%3C/svg%3E"
-  />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=7" />
   <meta
     name="description"
     content="SageVLA-A2: An any-to-any embodied foundation model unifying long-horizon visual memory, grounded language reasoning, bidirectional visual dynamics, and continuous flow-matching control."
@@ -23,227 +20,309 @@
     onload="this.media='all'"
   />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=21" />
+  <link rel="stylesheet" href="assets/css/style.css?v=32" />
 </head>
 <body>
-  <div class="monograph-shell" id="top">
-    <!-- ===================================================================
-         Sticky Left Architectural Index Rail
-         =================================================================== -->
-    <aside class="index-rail" aria-label="Document index">
-      <a href="#top" class="rail-brand">
-        <span class="rail-brand__name">SageVLA<span class="rail-brand__accent">-A2</span></span>
-      </a>
+  <!-- ===================================================================
+       Full-Viewport Immersive Teaser Scene (Optical Dissolve into Monograph)
+       =================================================================== -->
+  <section class="teaser-scene" id="top" aria-label="SageVLA-A2 Teaser">
+    <div class="teaser-scene__sticky" id="teaser-sticky">
+      <div
+        class="teaser-scene__media"
+        id="teaser-video-pane"
+        data-teaser-src="assets/videos/teaser.mp4"
+      >
+        <video
+          class="teaser-scene__vid"
+          id="teaser-video-el"
+          muted
+          playsinline
+          autoplay
+          preload="auto"
+        ></video>
 
-      <nav>
-        <ul class="rail-nav">
-          <li>
-            <a href="#overview" class="rail-link is-active">
-              <span class="rail-link__num">01</span>
-              <span>Overview</span>
-            </a>
-          </li>
-          <li>
-            <a href="#capabilities" class="rail-link">
-              <span class="rail-link__num">02</span>
-              <span>Real-World Capabilities</span>
-            </a>
-            <ul class="rail-subnav">
-              <li><a href="#zero-shot" class="rail-sublink">Zero-shot following</a></li>
-              <li><a href="#context-adaptation" class="rail-sublink">Demo &amp; memory retry</a></li>
-              <li><a href="#fine-tuning" class="rail-sublink">Specialist fine-tuning</a></li>
-              <li><a href="#rollouts" class="rail-sublink">Rollout gallery</a></li>
-            </ul>
-          </li>
-          <li>
-            <a href="#architecture" class="rail-link">
-              <span class="rail-link__num">03</span>
-              <span>Model &amp; Dynamics</span>
-            </a>
-            <ul class="rail-subnav">
-              <li><a href="#tokenization" class="rail-sublink">Embodied sequence</a></li>
-              <li><a href="#execution-modes" class="rail-sublink">Execution modes</a></li>
-            </ul>
-          </li>
-          <li>
-            <a href="#data" class="rail-link">
-              <span class="rail-link__num">04</span>
-              <span>Data &amp; Skill Grounding</span>
-            </a>
-            <ul class="rail-subnav">
-              <li><a href="#canonical-eef" class="rail-sublink">Canonical 32-D EEF</a></li>
-              <li><a href="#grounded-annotation" class="rail-sublink">Language annotation</a></li>
-            </ul>
-          </li>
-          <li>
-            <a href="#benchmarks" class="rail-link">
-              <span class="rail-link__num">05</span>
-              <span>Benchmarks &amp; Analysis</span>
-            </a>
-            <ul class="rail-subnav">
-              <li><a href="#ablations" class="rail-sublink">Ablations &amp; external VLM</a></li>
-            </ul>
-          </li>
-          <li>
-            <a href="#citation" class="rail-link">
-              <span class="rail-link__num">06</span>
-              <span>Conclusion &amp; Citation</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="rail-progress-wrap" aria-hidden="true">
-        <div class="rail-progress-track">
-          <div class="rail-progress-fill" id="rail-fill"></div>
+        <!-- Instant-Render Title Slate (Matches Video Endcard While Loading or If Unavailable) -->
+        <div class="teaser-scene__slate" id="teaser-slate" aria-hidden="true">
+          <div class="teaser-scene__slate-center">
+            <div class="teaser-scene__slate-brand">SageVLA-A2</div>
+            <div class="teaser-scene__slate-sub">Towards Zero-Shot Instruction Following</div>
+          </div>
+          <div class="teaser-scene__slate-foot">Physical Intelligence Team &middot; Shanghai AI Laboratory</div>
         </div>
       </div>
 
-      <div class="rail-draft-box" id="draft-bar">
-        <span id="draft-status">HINTS: ON</span>
-        <button type="button" id="draft-btn">CLEAN VIEW</button>
-      </div>
-    </aside>
+      <!-- Warm Archival Light Veil (Dissolves Cinema Smoothly into Paper) -->
+      <div class="teaser-scene__veil" id="teaser-veil" aria-hidden="true"></div>
 
-    <!-- ===================================================================
-         Main Left-Aligned Research Stream
-         =================================================================== -->
-    <main class="main-stream">
-      <!-- Left-Aligned Monograph Header -->
-      <header class="doc-header">
-        <div class="hero-masthead">
-          <img
-            src="assets/img/ailablogo.png"
-            alt="Shanghai Artificial Intelligence Laboratory"
-            class="masthead-logo"
-          />
-          <span class="masthead-team">
-            <strong>InternRobotics</strong>
-            <span class="masthead-sep" aria-hidden="true">&middot;</span>
-            <span>Shanghai AI Laboratory</span>
-          </span>
+      <div class="teaser-scene__ctrls" id="teaser-ctrls" aria-label="Teaser playback controls">
+        <button
+          type="button"
+          class="teaser-scene__btn"
+          id="teaser-mute-btn"
+          aria-label="Unmute teaser"
+          title="Mute / Unmute"
+        >
+          <svg class="ic-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <svg class="ic-sound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button
+          type="button"
+          class="teaser-scene__btn"
+          id="teaser-play-btn"
+          aria-label="Pause teaser"
+          title="Play / Pause"
+        >
+          <svg class="ic-pause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <svg class="ic-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 4.8v14.4L19.5 12 7 4.8z"/></svg>
+          <svg class="ic-replay" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="teaser-scene__cue"
+        id="enter-paper-btn"
+        aria-label="Scroll to research page"
+        title="Enter research page"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       Emerging Monograph Stage (100% Intact Original Swiss Editorial Layout)
+       =================================================================== -->
+  <div class="monograph-stage" id="paper">
+    <div class="monograph-shell">
+      <!-- =================================================================
+           Sticky Left Architectural Index Rail
+           ================================================================= -->
+      <aside class="index-rail" aria-label="Document index">
+        <a href="#top" class="rail-brand">
+          <span class="rail-brand__name">SageVLA<span class="rail-brand__accent">-A2</span></span>
+        </a>
+
+        <nav>
+          <ul class="rail-nav">
+            <li>
+              <a href="#overview" class="rail-link is-active">
+                <span class="rail-link__num">01</span>
+                <span>Overview</span>
+              </a>
+            </li>
+            <li>
+              <a href="#capabilities" class="rail-link">
+                <span class="rail-link__num">02</span>
+                <span>Real-World Capabilities</span>
+              </a>
+              <ul class="rail-subnav">
+                <li><a href="#zero-shot" class="rail-sublink">Zero-shot following</a></li>
+                <li><a href="#context-adaptation" class="rail-sublink">Demo &amp; memory retry</a></li>
+                <li><a href="#fine-tuning" class="rail-sublink">Specialist fine-tuning</a></li>
+                <li><a href="#rollouts" class="rail-sublink">Rollout gallery</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#architecture" class="rail-link">
+                <span class="rail-link__num">03</span>
+                <span>Model &amp; Dynamics</span>
+              </a>
+              <ul class="rail-subnav">
+                <li><a href="#tokenization" class="rail-sublink">Embodied sequence</a></li>
+                <li><a href="#execution-modes" class="rail-sublink">Execution modes</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#data" class="rail-link">
+                <span class="rail-link__num">04</span>
+                <span>Data &amp; Skill Grounding</span>
+              </a>
+              <ul class="rail-subnav">
+                <li><a href="#canonical-eef" class="rail-sublink">Canonical 32-D EEF</a></li>
+                <li><a href="#grounded-annotation" class="rail-sublink">Language annotation</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#citation" class="rail-link">
+                <span class="rail-link__num">05</span>
+                <span>Conclusion &amp; Citation</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="rail-progress-wrap" aria-hidden="true">
+          <div class="rail-progress-track">
+            <div class="rail-progress-fill" id="rail-fill"></div>
+          </div>
         </div>
 
-        <h1 class="doc-title">
-          <span class="doc-title__brand">SageVLA<span class="doc-title__ver">-A2</span></span>
-          <span class="doc-title__sub">
-            Towards <em>Zero-Shot</em> Instruction Following<br class="doc-title__br" />
-            <span class="doc-title__hl">with Autoregressive Context Reasoning</span>
-          </span>
-        </h1>
+        <div class="rail-draft-box" id="draft-bar">
+          <span id="draft-status">HINTS: ON</span>
+          <button type="button" id="draft-btn">CLEAN VIEW</button>
+        </div>
+      </aside>
 
-        <p class="doc-deck">
-          An any-to-any embodied foundation model unifying long-horizon visual
-          memory, grounded language reasoning, bidirectional world foresight,
-          and continuous flow-matching control for zero-shot real&#8209;robot execution.
-        </p>
-
-        <p class="doc-byline-team" aria-label="Author team and affiliation">
-          Physical Intelligence Team, Shanghai AI Laboratory
-        </p>
-
-        <div class="action-bar">
-          <a href="#citation" class="act-link act-link--primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            <span>Technical Report</span>
-            <span class="act-tag">Soon</span>
-          </a>
-
-          <a
-            href="https://github.com/InternRobotics"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="act-link"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.02c-3.2.7-3.88-1.38-3.88-1.38-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.07 11.07 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-            <span>Code</span>
-          </a>
-
-          <a
-            href="https://huggingface.co/InternRobotics"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="act-link"
-          >
+      <!-- =================================================================
+           Main Left-Aligned Research Stream
+           ================================================================= -->
+      <main class="main-stream">
+        <!-- Intact Left-Aligned Monograph Header -->
+        <header class="doc-header">
+          <div class="hero-masthead">
             <img
-              src="assets/img/huggingface.svg"
-              alt=""
-              width="16"
-              height="15"
-              aria-hidden="true"
-              style="display:block;flex-shrink:0;"
+              src="assets/img/ailablogo.png"
+              alt="Shanghai Artificial Intelligence Laboratory"
+              class="masthead-logo"
             />
-            <span>Checkpoints</span>
-          </a>
+          </div>
 
-          <a href="#benchmarks" class="act-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span>Policy API</span>
-            <span class="act-tag">Soon</span>
-          </a>
-        </div>
+          <h1 class="doc-title">
+            <span class="doc-title__brand">SageVLA<span class="doc-title__ver">-A2</span></span>
+            <span class="doc-title__sub">
+              Towards <span class="doc-title__accent">Zero-Shot</span> Instruction Following<br class="doc-title__br" />
+              with Autoregressive Context Reasoning
+            </span>
+          </h1>
 
-        <!-- 1. Standalone Flagship Overview Video Showcase -->
-        <div class="overview-cinema" id="overview-video">
-          <div
-            class="overview-cinema__stage"
-            id="hero-video-pane"
-            data-teaser-src="assets/videos/teaser.mp4"
-          >
-            <video controls playsinline preload="metadata"></video>
+          <p class="doc-deck">
+            An any-to-any embodied foundation model unifying long-horizon visual
+            memory, grounded language reasoning, bidirectional world foresight,
+            and continuous flow-matching control for zero-shot real&#8209;robot execution.
+          </p>
 
-            <div class="overview-cinema__placeholder">
-              <div class="overview-cinema__backdrop" aria-hidden="true">
-                <img src="assets/img/posters/poster_pour_liquid.png" alt="" />
-                <img src="assets/img/posters/poster_pick_object.png" alt="" />
-                <img src="assets/img/posters/poster_cable_untangle.png" alt="" />
-                <img src="assets/img/posters/poster_mof_reaction.png" alt="" />
+          <p class="doc-byline-team" aria-label="Author team and affiliation">
+            Physical Intelligence Team, Shanghai AI Laboratory
+          </p>
+
+          <div class="action-bar">
+            <a href="#citation" class="act-link act-link--primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              <span>Technical Report</span>
+              <span class="act-tag">Soon</span>
+            </a>
+
+            <a
+              href="https://github.com/InternRobotics"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="act-link"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2.02c-3.2.7-3.88-1.38-3.88-1.38-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.07 11.07 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              <span>Code</span>
+            </a>
+
+            <a
+              href="https://huggingface.co/InternRobotics"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="act-link"
+            >
+              <img
+                src="assets/img/huggingface.svg"
+                alt=""
+                width="16"
+                height="15"
+                aria-hidden="true"
+                style="display:block;flex-shrink:0;"
+              />
+              <span>Checkpoints</span>
+            </a>
+
+            <a href="#citation" class="act-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Policy API</span>
+              <span class="act-tag">Soon</span>
+            </a>
+          </div>
+
+          <!-- Reserved Full-Measure Overview Video Stage -->
+          <div class="overview-cinema" id="overview-video">
+            <div
+              class="overview-cinema__stage"
+              id="hero-video-pane"
+              data-overview-src="assets/videos/overview.mp4"
+            >
+              <video
+                class="overview-cinema__vid"
+                id="overview-video-el"
+                controls
+                playsinline
+                preload="metadata"
+              ></video>
+
+              <div class="overview-cinema__cover" id="overview-cover">
+                <div class="overview-cinema__backdrop" aria-hidden="true">
+                  <img src="assets/img/posters/poster_pour_liquid.png" alt="" />
+                  <img src="assets/img/posters/poster_pick_object.png" alt="" />
+                  <img src="assets/img/posters/poster_cable_untangle.png" alt="" />
+                  <img src="assets/img/posters/poster_mof_reaction.png" alt="" />
+                </div>
+
+                <button
+                  type="button"
+                  class="overview-cinema__play-trigger"
+                  id="overview-play-trigger"
+                  aria-label="Play overview video"
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19.6 12 8 5.2z"/></svg>
+                </button>
               </div>
 
-              <div class="overview-cinema__card">
-                <span class="overview-cinema__play" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
-                </span>
-                <div class="overview-cinema__text">
-                  <h2 class="overview-cinema__title">Overview Video</h2>
-                  <p class="overview-cinema__desc">
-                    Coming soon
-                    <span class="overview-cinema__hint draft-only">&middot; <code>assets/videos/teaser.mp4</code></span>
-                  </p>
+              <div class="overview-cinema__placeholder">
+                <div class="overview-cinema__backdrop" aria-hidden="true">
+                  <img src="assets/img/posters/poster_pour_liquid.png" alt="" />
+                  <img src="assets/img/posters/poster_pick_object.png" alt="" />
+                  <img src="assets/img/posters/poster_cable_untangle.png" alt="" />
+                  <img src="assets/img/posters/poster_mof_reaction.png" alt="" />
+                </div>
+
+                <div class="overview-cinema__card">
+                  <span class="overview-cinema__play" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+                  </span>
+                  <div class="overview-cinema__text">
+                    <h2 class="overview-cinema__title">Overview Video</h2>
+                    <p class="overview-cinema__desc">
+                      Coming soon
+                      <span class="overview-cinema__hint draft-only">&middot; <code>assets/videos/overview.mp4</code></span>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 4 Architectural Headline Metrics -->
-        <div class="ledger-metrics">
-          <div class="lmetric-cell">
-            <div class="lmetric__num">Zero-Shot</div>
-            <div class="lmetric__label">
-              Direct deployment on real robots with zero post-training
+          <!-- 4 Architectural Headline Metrics -->
+          <div class="ledger-metrics">
+            <div class="lmetric-cell">
+              <div class="lmetric__num">Zero-Shot</div>
+              <div class="lmetric__label">
+                Direct deployment on real robots with zero post-training
+              </div>
+            </div>
+            <div class="lmetric-cell">
+              <div class="lmetric__num">18,000 hrs</div>
+              <div class="lmetric__label">
+                2.1M robot episodes across 9 sources + 3M QA pairs
+              </div>
+            </div>
+            <div class="lmetric-cell">
+              <div class="lmetric__num">128.6 ms</div>
+              <div class="lmetric__label">
+                Chunk latency on RTX 5090 (764.5 ms w/ text reasoning)
+              </div>
+            </div>
+            <div class="lmetric-cell">
+              <div class="lmetric__num">93.3%</div>
+              <div class="lmetric__label">
+                Second-attempt in-episode grasp recovery at unseen heights
+              </div>
             </div>
           </div>
-          <div class="lmetric-cell">
-            <div class="lmetric__num">18,000 hrs</div>
-            <div class="lmetric__label">
-              2.1M robot episodes across 9 sources + 3M QA pairs
-            </div>
-          </div>
-          <div class="lmetric-cell">
-            <div class="lmetric__num">128.6 ms</div>
-            <div class="lmetric__label">
-              Chunk latency on RTX 5090 (764.5 ms w/ text reasoning)
-            </div>
-          </div>
-          <div class="lmetric-cell">
-            <div class="lmetric__num">93.3%</div>
-            <div class="lmetric__label">
-              Second-attempt in-episode grasp recovery at unseen heights
-            </div>
-          </div>
-        </div>
-      </header>
+        </header>
 
       <!-- =================================================================
            01. Overview & Core Thesis
@@ -1005,7 +1084,7 @@
           </figcaption>
         </figure>
 
-        <h3 id="rollouts" class="sub-heading">Multi-Speed Rollout Gallery</h3>
+        <h3 id="rollouts" class="sub-heading">Rollout Gallery</h3>
         <p class="prose">
           Inspect full-frame qualitative rollouts across all nine real-robot
           evaluation settings, covering unseen zero-shot instructions,
@@ -2360,564 +2439,11 @@
       </section>
 
       <!-- =================================================================
-           05. Public Simulation Suites & Modular Ablations
-           ================================================================= -->
-      <section id="benchmarks" class="m-section">
-        <div class="sec-head">
-          <span class="sec-idx">05</span>
-          <h2 class="sec-heading">Benchmarks &amp; Analysis</h2>
-        </div>
-
-        <p class="prose">
-          We complement real-robot evaluations with three public simulation
-          benchmarks spanning hierarchical tabletop and mobile manipulation
-          (<strong>X2Real</strong>), 42-task bimanual coordination and memory
-          (<strong>RoboDojo</strong>), and quantitative wet-lab protocols
-          (<strong>WET-OP Bench</strong>).
-        </p>
-
-        <!-- Benchmark Switcher Instrument -->
-        <div class="instrument">
-          <div class="instrument__bar">
-            <div class="inline-tabs" role="tablist" aria-label="Simulation benchmarks">
-              <button type="button" class="itab is-active" data-sim-key="x2real">X2Real</button>
-              <button type="button" class="itab" data-sim-key="robodojo">RoboDojo</button>
-              <button type="button" class="itab" data-sim-key="wetop">WET-OP Wet-Lab</button>
-            </div>
-          </div>
-
-          <div class="instrument__body">
-            <!-- Sim 1: X2Real Summary + Full Desktop & Mobile Breakdown -->
-            <div class="sim-panel" id="sp-x2real">
-              <p class="sim-lead">
-                <strong>X2Real Tabletop &amp; Mobile Manipulation (In-Distribution Split):</strong>
-                We report success rate (SR, %) and DAG progress score across
-                Desktop Reasoning, Desktop Manipulation, and Mobile tasks.
-                SageVLA-A2 achieves the highest success rate across all three
-                tracks, leading Desktop Reasoning (<strong>68.82%</strong>),
-                Desktop Manipulation (<strong>52.33%</strong>, +12.42% over
-                <code>Wall-OSS-preview</code>), and Mobile Operation
-                (<strong>76.67% SR / 87.67 Score</strong>, +18.34% SR over
-                <code>Wall-OSS-preview</code>), with standout gains on Memory
-                Tracking (81.00%), Language Reasoning (93.75%), Bimanual
-                Collaboration (90.00%), and Move Bottle to Bin (82.50%).
-              </p>
-
-              <div class="m-table-wrap" style="margin: 0;">
-                <table class="m-table">
-                  <thead>
-                    <tr>
-                      <th>Category / Task (SR / DAG Score)</th>
-                      <th class="num">Wall-OSS-0.5</th>
-                      <th class="num">DreamZero</th>
-                      <th class="num">&pi;<sub>0.5</sub></th>
-                      <th class="num">Wall-OSS-preview</th>
-                      <th class="num col-ours">SageVLA-A2 (Ours)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Reasoning &middot; Generalization</td>
-                      <td class="num">10.00 <span class="sub-score">/ 36.46</span></td>
-                      <td class="num">15.36 <span class="sub-score">/ 47.01</span></td>
-                      <td class="num">41.43 <span class="sub-score">/ 63.54</span></td>
-                      <td class="num"><span class="cell-best">88.93 <span class="sub-score">/ 93.71</span></span></td>
-                      <td class="num col-ours">53.21 <span class="sub-score">/ 64.46</span></td>
-                    </tr>
-                    <tr>
-                      <td>Reasoning &middot; Visual Reasoning</td>
-                      <td class="num">0.71 <span class="sub-score">/ 6.48</span></td>
-                      <td class="num">1.07 <span class="sub-score">/ 20.73</span></td>
-                      <td class="num">23.39 <span class="sub-score">/ 43.93</span></td>
-                      <td class="num"><span class="cell-best">47.86 <span class="sub-score">/ 65.04</span></span></td>
-                      <td class="num col-ours">47.32 <span class="sub-score">/ 59.57</span></td>
-                    </tr>
-                    <tr>
-                      <td>Reasoning &middot; Language Reasoning</td>
-                      <td class="num">12.49 <span class="sub-score">/ 18.95</span></td>
-                      <td class="num">3.33 <span class="sub-score">/ 45.33</span></td>
-                      <td class="num">54.58 <span class="sub-score">/ 60.05</span></td>
-                      <td class="num">82.50 <span class="sub-score">/ 94.00</span></td>
-                      <td class="num col-ours"><span class="cell-best">93.75 <span class="sub-score">/ 99.88</span></span></td>
-                    </tr>
-                    <tr>
-                      <td>Reasoning &middot; Memory Tracking</td>
-                      <td class="num">3.75 <span class="sub-score">/ 16.90</span></td>
-                      <td class="num">2.00 <span class="sub-score">/ 38.43</span></td>
-                      <td class="num">17.75 <span class="sub-score">/ 46.15</span></td>
-                      <td class="num">52.25 <span class="sub-score">/ 66.88</span></td>
-                      <td class="num col-ours"><span class="cell-best">81.00 <span class="sub-score">/ 86.72</span></span></td>
-                    </tr>
-                    <tr class="row-summary">
-                      <td>Desktop Reasoning Avg.</td>
-                      <td class="num">6.74 <span class="sub-score">/ 19.70</span></td>
-                      <td class="num">5.44 <span class="sub-score">/ 37.88</span></td>
-                      <td class="num">34.29 <span class="sub-score">/ 53.42</span></td>
-                      <td class="num">67.88 <span class="sub-score">/ <strong>79.91</strong></span></td>
-                      <td class="num col-ours"><span class="cell-best">68.82</span> <span class="sub-score">/ 77.66</span></td>
-                    </tr>
-                    <tr>
-                      <td>Manipulation &middot; Fine Manipulation</td>
-                      <td class="num">0.50 <span class="sub-score">/ 6.10</span></td>
-                      <td class="num">3.50 <span class="sub-score">/ 31.28</span></td>
-                      <td class="num">6.50 <span class="sub-score">/ 41.80</span></td>
-                      <td class="num">34.00 <span class="sub-score">/ <strong>68.30</strong></span></td>
-                      <td class="num col-ours"><span class="cell-best">48.50</span> <span class="sub-score">/ 63.35</span></td>
-                    </tr>
-                    <tr>
-                      <td>Manipulation &middot; Bimanual Collab.</td>
-                      <td class="num">4.38 <span class="sub-score">/ 31.01</span></td>
-                      <td class="num">4.38 <span class="sub-score">/ 43.38</span></td>
-                      <td class="num">20.54 <span class="sub-score">/ 47.58</span></td>
-                      <td class="num">63.12 <span class="sub-score">/ 78.44</span></td>
-                      <td class="num col-ours"><span class="cell-best">90.00 <span class="sub-score">/ 94.44</span></span></td>
-                    </tr>
-                    <tr>
-                      <td>Manipulation &middot; Tool Use</td>
-                      <td class="num">0.83 <span class="sub-score">/ 20.92</span></td>
-                      <td class="num">9.17 <span class="sub-score">/ 38.70</span></td>
-                      <td class="num">35.00 <span class="sub-score">/ 54.50</span></td>
-                      <td class="num">62.50 <span class="sub-score">/ 70.67</span></td>
-                      <td class="num col-ours"><span class="cell-best">65.83 <span class="sub-score">/ 72.83</span></span></td>
-                    </tr>
-                    <tr>
-                      <td>Manipulation &middot; Dynamic Objects</td>
-                      <td class="num">0.00 <span class="sub-score">/ 6.00</span></td>
-                      <td class="num">0.00 <span class="sub-score">/ 8.80</span></td>
-                      <td class="num"><span class="cell-best">9.76 <span class="sub-score">/ 12.00</span></span></td>
-                      <td class="num">0.00 <span class="sub-score">/ 1.00</span></td>
-                      <td class="num col-ours">5.00 <span class="sub-score">/ 6.00</span></td>
-                    </tr>
-                    <tr class="row-summary">
-                      <td>Desktop Manipulation Avg.</td>
-                      <td class="num">1.43 <span class="sub-score">/ 16.01</span></td>
-                      <td class="num">4.26 <span class="sub-score">/ 30.54</span></td>
-                      <td class="num">17.95 <span class="sub-score">/ 38.97</span></td>
-                      <td class="num">39.91 <span class="sub-score">/ 54.60</span></td>
-                      <td class="num col-ours"><span class="cell-best">52.33 <span class="sub-score">/ 59.16</span></span></td>
-                    </tr>
-                    <tr>
-                      <td>Mobile &middot; Move Bottle to Bin</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">37.50 <span class="sub-score">/ 70.50</span></td>
-                      <td class="num">35.00 <span class="sub-score">/ 67.00</span></td>
-                      <td class="num col-ours"><span class="cell-best">82.50 <span class="sub-score">/ 93.00</span></span></td>
-                    </tr>
-                    <tr>
-                      <td>Mobile &middot; Move Fruit to Basket</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">15.00 <span class="sub-score">/ 38.00</span></td>
-                      <td class="num"><span class="cell-best">85.00 <span class="sub-score">/ 93.50</span></span></td>
-                      <td class="num col-ours">75.00 <span class="sub-score">/ 85.50</span></td>
-                    </tr>
-                    <tr>
-                      <td>Mobile &middot; Put Bottle on Woodshelf</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">35.00 <span class="sub-score">/ 50.00</span></td>
-                      <td class="num">55.00 <span class="sub-score">/ 72.00</span></td>
-                      <td class="num col-ours"><span class="cell-best">72.50 <span class="sub-score">/ 84.50</span></span></td>
-                    </tr>
-                    <tr class="row-summary">
-                      <td>Mobile Operation Avg. (3 Tasks)</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">&ndash;</td>
-                      <td class="num">29.17 <span class="sub-score">/ 52.83</span></td>
-                      <td class="num">58.33 <span class="sub-score">/ 77.50</span></td>
-                      <td class="num col-ours"><span class="cell-best">76.67 <span class="sub-score">/ 87.67</span></span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Sim 2: RoboDojo -->
-            <div class="sim-panel" id="sp-robodojo" hidden>
-              <p class="sim-lead">
-                <strong>RoboDojo 42-Task Bimanual Benchmark:</strong>
-                SageVLA-A2 ranks <strong>#1 on Memory</strong> across all
-                evaluated policies and agents, surpassing even the 14B
-                world-action model VPP2 (<strong>58.67% SR / 58.99 Score</strong>),
-                and places <strong>#2 overall</strong> (26.52% / 32.31, a
-                <strong>3.7&times;</strong> gain over InternVLA-A1.5).
-              </p>
-              <div class="m-table-wrap" style="margin: 0;">
-                <table class="m-table">
-                  <thead>
-                    <tr>
-                      <th>Method</th>
-                      <th class="num">Generalization</th>
-                      <th class="num">Precision</th>
-                      <th class="num">Long Horizon</th>
-                      <th class="num">Memory</th>
-                      <th class="num">Open</th>
-                      <th class="num">Mean (SR / Score)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>&pi;<sub>0.5</sub></td>
-                      <td class="num">8.17 <span class="sub-score">/ 13.38</span></td>
-                      <td class="num">5.50 <span class="sub-score">/ 12.40</span></td>
-                      <td class="num">14.67 <span class="sub-score">/ 23.54</span></td>
-                      <td class="num">4.67 <span class="sub-score">/ 5.89</span></td>
-                      <td class="num">1.67 <span class="sub-score">/ 1.98</span></td>
-                      <td class="num">6.93 <span class="sub-score">/ 11.44</span></td>
-                    </tr>
-                    <tr>
-                      <td>InternVLA-A1.5</td>
-                      <td class="num">6.84 <span class="sub-score">/ 10.36</span></td>
-                      <td class="num">10.17 <span class="sub-score">/ 15.23</span></td>
-                      <td class="num">13.75 <span class="sub-score">/ 23.80</span></td>
-                      <td class="num">3.56 <span class="sub-score">/ 4.93</span></td>
-                      <td class="num">1.42 <span class="sub-score">/ 1.43</span></td>
-                      <td class="num">7.14 <span class="sub-score">/ 11.15</span></td>
-                    </tr>
-                    <tr>
-                      <td>Xiaomi-Robotics-1</td>
-                      <td class="num">17.00 <span class="sub-score">/ 23.55</span></td>
-                      <td class="num">18.83 <span class="sub-score">/ 26.69</span></td>
-                      <td class="num">23.67 <span class="sub-score">/ 38.39</span></td>
-                      <td class="num">6.56 <span class="sub-score">/ 7.81</span></td>
-                      <td class="num">3.58 <span class="sub-score">/ 3.94</span></td>
-                      <td class="num">13.93 <span class="sub-score">/ 20.07</span></td>
-                    </tr>
-                    <tr>
-                      <td>GalaxeaVLA (G0.5)</td>
-                      <td class="num">12.83 <span class="sub-score">/ 18.46</span></td>
-                      <td class="num">20.42 <span class="sub-score">/ 28.25</span></td>
-                      <td class="num">32.25 <span class="sub-score">/ 44.12</span></td>
-                      <td class="num">7.33 <span class="sub-score">/ 8.61</span></td>
-                      <td class="num">1.58 <span class="sub-score">/ 1.73</span></td>
-                      <td class="num">14.88 <span class="sub-score">/ 20.23</span></td>
-                    </tr>
-                    <tr>
-                      <td>Liber-0</td>
-                      <td class="num">18.61 <span class="sub-score">/ 24.99</span></td>
-                      <td class="num">33.17 <span class="sub-score">/ 38.28</span></td>
-                      <td class="num">33.17 <span class="sub-score">/ 45.98</span></td>
-                      <td class="num">37.33 <span class="sub-score">/ 37.77</span></td>
-                      <td class="num">5.33 <span class="sub-score">/ 6.68</span></td>
-                      <td class="num">25.52 <span class="sub-score">/ 30.74</span></td>
-                    </tr>
-                    <tr>
-                      <td>InternW0-&Delta;</td>
-                      <td class="num">22.78 <span class="sub-score">/ 30.09</span></td>
-                      <td class="num">23.25 <span class="sub-score">/ 31.98</span></td>
-                      <td class="num">29.33 <span class="sub-score">/ 46.29</span></td>
-                      <td class="num">34.00 <span class="sub-score">/ 34.67</span></td>
-                      <td class="num">10.17 <span class="sub-score">/ 10.84</span></td>
-                      <td class="num">23.91 <span class="sub-score">/ 30.77</span></td>
-                    </tr>
-                    <tr>
-                      <td>VPP2</td>
-                      <td class="num">29.50 <span class="sub-score">/ <strong>36.39</strong></span></td>
-                      <td class="num"><span class="cell-best">35.17 <span class="sub-score">/ 43.03</span></span></td>
-                      <td class="num"><span class="cell-best">37.00 <span class="sub-score">/ 56.28</span></span></td>
-                      <td class="num">55.56 <span class="sub-score">/ 56.01</span></td>
-                      <td class="num">4.08 <span class="sub-score">/ 4.61</span></td>
-                      <td class="num"><span class="cell-best">32.26 <span class="sub-score">/ 39.26</span></span></td>
-                    </tr>
-                    <tr>
-                      <td>GPT-6 Astra (Agent Track)</td>
-                      <td class="num"><span class="cell-best">30.50</span> <span class="sub-score">/ 33.36</span></td>
-                      <td class="num">4.00 <span class="sub-score">/ 12.65</span></td>
-                      <td class="num">8.25 <span class="sub-score">/ 21.45</span></td>
-                      <td class="num">38.67 <span class="sub-score">/ 43.04</span></td>
-                      <td class="num"><span class="cell-best">31.00 <span class="sub-score">/ 34.36</span></span></td>
-                      <td class="num">22.48 <span class="sub-score">/ 28.97</span></td>
-                    </tr>
-                    <tr class="row-ours">
-                      <td>SageVLA-A2 (Ours)</td>
-                      <td class="num">20.78 <span class="sub-score">/ 27.94</span></td>
-                      <td class="num">27.42 <span class="sub-score">/ 34.27</span></td>
-                      <td class="num">23.75 <span class="sub-score">/ 37.78</span></td>
-                      <td class="num"><span class="cell-best">58.67 <span class="sub-score">/ 58.99</span></span></td>
-                      <td class="num">2.00 <span class="sub-score">/ 2.57</span></td>
-                      <td class="num"><strong>26.52</strong> <span class="sub-score">/ <strong>32.31</strong></span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Sim 3: WET-OP Bench -->
-            <div class="sim-panel" id="sp-wetop" hidden>
-              <p class="sim-lead">
-                <strong><a href="https://wet-op-bench.pages.dev/" target="_blank" rel="noopener noreferrer">WET-OP Bench</a> Simulated Wet-Lab (20 Dual-Arm Tasks):</strong>
-                Evaluates dual-arm manipulation in scientific wet-lab workflows
-                directly against physical experimental outcomes. SageVLA-A2
-                outperforms all baselines across both demonstrated protocols and
-                held-out zero-shot experimental procedures.
-              </p>
-              <div class="m-table-wrap" style="margin: 0;">
-                <table class="m-table">
-                  <thead>
-                    <tr>
-                      <th>Method</th>
-                      <th class="num">Demonstrated (14 Tasks)</th>
-                      <th class="num">Zero-Shot Held-Out (6 Tasks)</th>
-                      <th class="num">All Tasks (20 Tasks, SR / Score)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>&pi;<sub>0.5</sub></td>
-                      <td class="num">25.2 <span class="sub-score">/ 51.1</span></td>
-                      <td class="num">0.0 <span class="sub-score">/ 13.7</span></td>
-                      <td class="num">17.7 <span class="sub-score">/ 39.9</span></td>
-                    </tr>
-                    <tr>
-                      <td>OpenWAM</td>
-                      <td class="num">23.4 <span class="sub-score">/ 55.9</span></td>
-                      <td class="num">0.3 <span class="sub-score">/ 12.7</span></td>
-                      <td class="num">16.5 <span class="sub-score">/ 42.9</span></td>
-                    </tr>
-                    <tr>
-                      <td>InternW0-&Delta;</td>
-                      <td class="num">34.2 <span class="sub-score">/ 60.7</span></td>
-                      <td class="num">0.8 <span class="sub-score">/ 15.5</span></td>
-                      <td class="num">24.2 <span class="sub-score">/ 47.1</span></td>
-                    </tr>
-                    <tr class="row-ours">
-                      <td>SageVLA-A2 (Ours)</td>
-                      <td class="num"><span class="cell-best">36.6 <span class="sub-score">/ 66.6</span></span></td>
-                      <td class="num"><span class="cell-best">2.5 <span class="sub-score">/ 22.8</span></span></td>
-                      <td class="num"><span class="cell-best">26.4 <span class="sub-score">/ 53.5</span></span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <h3 id="ablations" class="sub-heading">Ablations &amp; External VLM Guidance</h3>
-        <p class="prose">
-          Targeted ablations verify three architectural properties: first,
-          introducing multi-frame visual history during pre-training rather than
-          fine-tuning alone yields <strong>+17.01%</strong> higher success on
-          RMBench; second, supervising discrete future-image prediction with
-          interleaved FDM + IDM consistently improves action learning on
-          RoboTwin while allowing fast direct inference; third, stronger
-          external VLMs can upgrade test-time semantic reasoning in a
-          plug-and-play manner without modifying the action expert.
-        </p>
-
-        <div class="split-2">
-          <div class="m-table-wrap" style="margin: 0;">
-            <table class="m-table">
-              <thead>
-                <tr>
-                  <th>RMBench Pre-Training</th>
-                  <th class="num">Mean SR</th>
-                  <th class="num">Place Block</th>
-                  <th class="num">Put Back</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>2B, current frame only</td>
-                  <td class="num">47.69%</td>
-                  <td class="num">37%</td>
-                  <td class="num">47%</td>
-                </tr>
-                <tr>
-                  <td><strong>2B, current + history</strong></td>
-                  <td class="num"><strong>64.70%</strong></td>
-                  <td class="num"><strong>96%</strong></td>
-                  <td class="num"><strong>99%</strong></td>
-                </tr>
-                <tr class="row-ours">
-                  <td>4B, full pre-training (Ours)</td>
-                  <td class="num"><span class="cell-best">86.70%</span></td>
-                  <td class="num"><span class="cell-best">100%</span></td>
-                  <td class="num"><span class="cell-best">100%</span></td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="m-caption">
-              <strong>Table 2 &middot; Pre-Training with Visual History (RMBench).</strong>
-              Across ten equally weighted task settings where both 2B policies
-              receive identical history during fine-tuning, learning temporal
-              context during pre-training adds +17.01% mean success.
-            </p>
-          </div>
-
-          <div class="m-table-wrap" style="margin: 0;">
-            <table class="m-table">
-              <thead>
-                <tr>
-                  <th>RoboTwin (2B Discrete)</th>
-                  <th>Inference</th>
-                  <th class="num">Clean</th>
-                  <th class="num">Random</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Baseline (action only)</td>
-                  <td>Direct</td>
-                  <td class="num">76.44%</td>
-                  <td class="num">75.75%</td>
-                </tr>
-                <tr>
-                  <td>FDM only</td>
-                  <td>Direct</td>
-                  <td class="num">80.32%</td>
-                  <td class="num">79.79%</td>
-                </tr>
-                <tr>
-                  <td>IDM only</td>
-                  <td>Image &rarr; Act</td>
-                  <td class="num">81.92%</td>
-                  <td class="num">82.66%</td>
-                </tr>
-                <tr class="row-ours">
-                  <td>FDM + IDM (Default)</td>
-                  <td>Direct</td>
-                  <td class="num"><span class="cell-best">84.12%</span></td>
-                  <td class="num">82.44%</td>
-                </tr>
-                <tr>
-                  <td>FDM + IDM</td>
-                  <td>Image &rarr; Act</td>
-                  <td class="num">84.10%</td>
-                  <td class="num"><span class="cell-best">83.82%</span></td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="m-caption">
-              <strong>Table 3 &middot; Discrete Future-Image Ablation (RoboTwin).</strong>
-              Joint FDM + IDM training achieves the best accuracy on both splits
-              while retaining fast direct deployment without image decoding latency.
-            </p>
-          </div>
-        </div>
-
-        <figure class="m-figure">
-          <div class="m-figure__frame m-figure__frame--svg">
-            <svg
-              class="m-fig-svg"
-              viewBox="0 0 860 198"
-              role="img"
-              aria-label="External VLM semantic guidance pipeline and RoboDojo classify_objects success rates"
-            >
-              <defs>
-                <marker id="ext-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2b2620" />
-                </marker>
-              </defs>
-
-              <!-- Left Panel: Modular Reasoning Replacement -->
-              <text x="16" y="22" font-family="Newsreader, Charter, Georgia, serif" font-size="15" font-weight="600" fill="#181613">
-                Replacing the Reasoning Sequence
-              </text>
-
-              <rect x="114" y="42" width="212" height="36" rx="6" fill="#fae4e8" stroke="#b5838d" stroke-width="1.25" />
-              <text x="220" y="64.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12.8" font-weight="600" fill="#181613">
-                External VLM (27B / 125B)
-              </text>
-
-              <line x1="220" y1="78" x2="220" y2="106" stroke="#2b2620" stroke-width="1.25" marker-end="url(#ext-arr)" />
-              <text x="229" y="96" font-family="Newsreader, Georgia, serif" font-size="10.8" font-style="italic" fill="#5e5950">
-                output replaces
-              </text>
-
-              <rect x="16" y="109" width="84" height="36" rx="6" fill="#eff4ea" stroke="#8d9987" stroke-width="1.2" />
-              <text x="58" y="131.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12.2" fill="#181613">
-                Context <tspan font-style="italic">X</tspan><tspan dy="2" font-size="8.5">t</tspan>
-              </text>
-
-              <line x1="102" y1="127" x2="116" y2="127" stroke="#2b2620" stroke-width="1.2" marker-end="url(#ext-arr)" />
-
-              <rect x="118" y="109" width="204" height="36" rx="6" fill="#f6ecda" stroke="#9e8c72" stroke-width="1.25" stroke-dasharray="4 3" />
-              <text x="220" y="131.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12.2" fill="#181613">
-                SageVLA-A2 Reasoning
-              </text>
-
-              <line x1="324" y1="127" x2="338" y2="127" stroke="#2b2620" stroke-width="1.2" marker-end="url(#ext-arr)" />
-
-              <rect x="340" y="109" width="82" height="36" rx="6" fill="#f5e7d0" stroke="#8f7758" stroke-width="1.2" />
-              <text x="381" y="131.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12.2" font-weight="600" fill="#181613">
-                Actions
-              </text>
-
-              <path d="M 18 154 L 18 160 L 420 160 L 420 154" fill="none" stroke="#8a847a" stroke-width="1.15" />
-              <text x="219" y="178" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.5" fill="#4a453d">
-                Same frozen SageVLA-A2 policy &amp; 825M Action Expert
-              </text>
-
-              <!-- Center Divider -->
-              <line x1="444" y1="12" x2="444" y2="186" stroke="#dedad1" stroke-width="1" />
-
-              <!-- Right Panel: Horizontal Bar Chart (0..30%) -->
-              <text x="468" y="22" font-family="Newsreader, Charter, Georgia, serif" font-size="15" font-weight="600" fill="#181613">
-                RoboDojo: classify_objects
-              </text>
-
-              <!-- Vertical Gridlines at 0, 10, 20, 30 -->
-              <line x1="590" y1="42" x2="590" y2="156" stroke="#8a847a" stroke-width="1.15" />
-              <line x1="664" y1="42" x2="664" y2="156" stroke="#ebe7df" stroke-width="1" />
-              <line x1="738" y1="42" x2="738" y2="156" stroke="#ebe7df" stroke-width="1" />
-              <line x1="812" y1="42" x2="812" y2="156" stroke="#ebe7df" stroke-width="1" />
-
-              <!-- Bar 1: SageVLA-A2 (8%) -->
-              <text x="580" y="68" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12.5" fill="#383733">
-                SageVLA-A2 (4B)
-              </text>
-              <rect x="590" y="53" width="59.2" height="21" rx="2.5" fill="#9fb8c9" stroke="#7896ab" stroke-width="1" />
-              <text x="656" y="68" font-family="Newsreader, Georgia, serif" font-size="12.2" fill="#2b2620">
-                <tspan font-weight="700">8%</tspan> <tspan fill="#706e67">(4/50)</tspan>
-              </text>
-
-              <!-- Bar 2: + Qwen3.8 27B (16%) -->
-              <text x="580" y="105" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12.5" fill="#383733">
-                + Qwen3.8-27B
-              </text>
-              <rect x="590" y="90" width="118.4" height="21" rx="2.5" fill="#5d86a1" stroke="#426780" stroke-width="1" />
-              <text x="716" y="105" font-family="Newsreader, Georgia, serif" font-size="12.2" fill="#2b2620">
-                <tspan font-weight="700">16%</tspan> <tspan fill="#706e67">(8/50)</tspan>
-              </text>
-
-              <!-- Bar 3: + Qwen3.8 Flash (24%) -->
-              <text x="580" y="142" text-anchor="end" font-family="Newsreader, Georgia, serif" font-size="12.5" font-weight="600" fill="#181613">
-                + Qwen3.8-Flash
-              </text>
-              <rect x="590" y="127" width="177.6" height="21" rx="2.5" fill="#2c5570" stroke="#1e3d52" stroke-width="1" />
-              <text x="775" y="142" font-family="Newsreader, Georgia, serif" font-size="12.5" fill="#181613">
-                <tspan font-weight="700">24%</tspan> <tspan fill="#5e5950">(12/50)</tspan>
-              </text>
-
-              <!-- X-Axis Ticks & Label -->
-              <text x="590" y="171" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" fill="#706e67">0</text>
-              <text x="664" y="171" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" fill="#706e67">10</text>
-              <text x="738" y="171" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" fill="#706e67">20</text>
-              <text x="812" y="171" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="10.8" fill="#706e67">30</text>
-              <text x="701" y="188" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="11.8" fill="#383733">
-                Success rate (%)
-              </text>
-            </svg>
-          </div>
-          <figcaption class="m-caption">
-            <strong>Figure 11 &middot; Plug-and-Play External Semantic Guidance.</strong>
-            Because reasoning is expressed in natural language, replacing the
-            4B policy's internal reasoning stream with Qwen3.8-27B or
-            Qwen3.8-Flash (125B) lifts RoboDojo <code>classify_objects</code>
-            success from 8% to 16% and <strong>24%</strong> without modifying
-            the underlying action expert.
-          </figcaption>
-        </figure>
-      </section>
-
-      <!-- =================================================================
-           06. Conclusion, Contributors & Citation
+           05. Conclusion, Contributors & Citation
            ================================================================= -->
       <section id="citation" class="m-section">
         <div class="sec-head">
-          <span class="sec-idx">06</span>
+          <span class="sec-idx">05</span>
           <h2 class="sec-heading">Conclusion &amp; Citation</h2>
         </div>
 
@@ -2956,7 +2482,8 @@
           </span>
         </footer>
       </section>
-    </main>
+      </main>
+    </div>
   </div>
 
   <!-- Full-Resolution Figure Zoom Modal -->
@@ -2967,6 +2494,6 @@
   </div>
 
   <script src="assets/js/grounded_episodes.js?v=4"></script>
-  <script src="assets/js/main.js?v=5"></script>
+  <script src="assets/js/main.js?v=18"></script>
 </body>
 </html>
