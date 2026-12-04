@@ -851,6 +851,32 @@ a:hover {
   border-color: rgba(255, 255, 255, 0.72);
 }
 
+.overview-cinema__stage.is-loading .overview-cinema__play-trigger {
+  padding: 0;
+  cursor: wait;
+}
+
+.overview-cinema__stage.is-loading .overview-cinema__play-trigger svg {
+  opacity: 0;
+}
+
+.overview-cinema__stage.is-loading .overview-cinema__play-trigger::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #ffffff;
+  animation: overviewSpin 0.75s linear infinite;
+}
+
+@keyframes overviewSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .overview-cinema__placeholder {
   position: absolute;
   inset: 0;

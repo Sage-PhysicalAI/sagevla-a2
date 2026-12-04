@@ -701,34 +701,51 @@ function initHeroShowcase() {
   if (overviewPane && overviewVid) {
     const overviewSrc = overviewPane.getAttribute("data-overview-src");
     if (overviewSrc) {
-      overviewVid.addEventListener(
-        "loadeddata",
-        () => {
-          overviewPane.classList.add("is-ready");
-        },
-        { once: true }
-      );
-      overviewVid.addEventListener(
-        "error",
-        () => {
-          overviewPane.classList.remove("is-ready");
-          overviewVid.removeAttribute("src");
-        },
-        { once: true }
-      );
-      overviewVid.addEventListener("play", () => {
-        overviewPane.classList.add("has-started");
+      overviewPane.classList.add("is-ready");
+      if (!overviewVid.getAttribute("src")) {
+        overviewVid.src = overviewSrc;
+      }
+
+      const revealVideo = () => {
+        overviewPane.classList.remove("is-loading");
+        overviewPane.classList.add("is-ready", "has-started");
+      };
+
+      overviewVid.addEventListener("playing", () => {
+        revealVideo();
         if (teaserVid && !teaserVid.paused) {
           teaserVid.pause();
           syncTeaserIcons();
         }
       });
-      overviewVid.src = overviewSrc;
+      overviewVid.addEventListener("play", () => {
+        if (teaserVid && !teaserVid.paused) {
+          teaserVid.pause();
+          syncTeaserIcons();
+        }
+      });
+      overviewVid.addEventListener("error", () => {
+        revealVideo();
+      });
 
       const startOverview = () => {
-        overviewPane.classList.add("has-started");
+        if (overviewPane.classList.contains("is-loading")) return;
+        if (teaserVid && !teaserVid.paused) {
+          teaserVid.pause();
+          syncTeaserIcons();
+        }
         overviewVid.muted = false;
-        overviewVid.play().catch(() => {});
+        if (overviewVid.readyState >= 3) {
+          revealVideo();
+        } else {
+          overviewPane.classList.add("is-loading");
+        }
+        const p = overviewVid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            revealVideo();
+          });
+        }
       };
 
       if (overviewCover) {

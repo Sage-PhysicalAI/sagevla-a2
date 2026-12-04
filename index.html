@@ -20,7 +20,7 @@
     onload="this.media='all'"
   />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=41" />
+  <link rel="stylesheet" href="assets/css/style.css?v=42" />
 </head>
 <body>
   <!-- ===================================================================
@@ -260,16 +260,17 @@
             </a>
           </div>
 
-          <!-- Reserved Full-Measure Overview Video Stage -->
+          <!-- Full-Measure Overview Video Stage -->
           <div class="overview-cinema" id="overview-video">
             <div
-              class="overview-cinema__stage"
+              class="overview-cinema__stage is-ready"
               id="hero-video-pane"
               data-overview-src="assets/videos/overview.mp4?v=2"
             >
               <video
                 class="overview-cinema__vid"
                 id="overview-video-el"
+                src="assets/videos/overview.mp4?v=2"
                 controls
                 playsinline
                 preload="metadata"
@@ -291,28 +292,6 @@
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19.6 12 8 5.2z"/></svg>
                 </button>
-              </div>
-
-              <div class="overview-cinema__placeholder">
-                <div class="overview-cinema__backdrop" aria-hidden="true">
-                  <img src="assets/img/posters/poster_pour_liquid.png" alt="" />
-                  <img src="assets/img/posters/poster_pick_object.png" alt="" />
-                  <img src="assets/img/posters/poster_cable_untangle.png" alt="" />
-                  <img src="assets/img/posters/poster_mof_reaction.png" alt="" />
-                </div>
-
-                <div class="overview-cinema__card">
-                  <span class="overview-cinema__play" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
-                  </span>
-                  <div class="overview-cinema__text">
-                    <h2 class="overview-cinema__title">Overview Video</h2>
-                    <p class="overview-cinema__desc">
-                      Coming soon
-                      <span class="overview-cinema__hint draft-only">&middot; <code>assets/videos/overview.mp4</code></span>
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -2562,6 +2541,6 @@
 
   <script src="assets/js/grounded_episodes.js?v=4"></script>
   <script src="assets/js/foresight_episodes.js?v=5"></script>
-  <script src="assets/js/main.js?v=23"></script>
+  <script src="assets/js/main.js?v=24"></script>
 </body>
 </html>
