@@ -20,7 +20,7 @@
     onload="this.media='all'"
   />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=37" />
+  <link rel="stylesheet" href="assets/css/style.css?v=41" />
 </head>
 <body>
   <!-- ===================================================================
@@ -119,6 +119,7 @@
               </a>
               <ul class="rail-subnav">
                 <li><a href="#tokenization" class="rail-sublink">Embodied sequence</a></li>
+                <li><a href="#autoregressive-foresight" class="rail-sublink">Autoregressive foresight</a></li>
                 <li><a href="#execution-modes" class="rail-sublink">Execution modes</a></li>
               </ul>
             </li>
@@ -900,28 +901,201 @@
           </figcaption>
         </figure>
 
+        <h3 id="autoregressive-foresight" class="sub-heading">Autoregressive Reasoning &amp; Future-Image Foresight</h3>
         <p class="prose">
-          Conditioned on visual history, language instruction, and the current
-          observation at step <em>t</em>, a single pretrained SageVLA-A2
-          checkpoint can also decode future frames at <em>t + H</em> directly in
-          future-first (IDM) mode, capturing rigid and deformable dynamics on
-          in-domain platforms as well as plausible zero-shot task progress
-          across unseen tasks, embodiments, and environments.
+          Conditioned on chronological visual history, the task instruction &ell;,
+          and the current multi-view observation <em>o</em><sub>t</sub>,
+          SageVLA-A2 autoregressively predicts structured text reasoning
+          (<em>Memory</em>, <em>Scene</em>, and <em>Subtask</em>) before
+          decoding future visual states at <em>t + H</em> in future-first (IDM)
+          mode. Across long-horizon manipulation, the model tracks completed
+          sub-goals in <em>Memory</em>, updates its spatial scene state, and
+          anticipates goal-directed rigid and deformable dynamics across both
+          in-domain platforms and unseen out-of-domain embodiments and
+          environments.
         </p>
 
+        <!-- Interactive Step-by-Step Autoregressive Reasoning & Future-Image Explorer -->
         <figure class="m-figure">
-          <div class="m-figure__frame" data-zoom>
-            <img
-              src="assets/figures/future_image_vis.png"
-              alt="In-domain and out-of-domain zero-shot future-image generation from SageVLA-A2"
-            />
+          <div class="instrument fs-explorer" id="foresight-explorer" tabindex="0">
+            <div class="instrument__bar fs-bar">
+              <div class="fs-tab-groups" id="fs-tab-groups" role="tablist" aria-label="Autoregressive foresight episodes">
+                <div class="fs-tab-group">
+                  <div class="fs-group-head">
+                    <span class="fs-group-lbl">In-Domain</span>
+                  </div>
+                  <div class="inline-tabs fs-tabs">
+                    <button type="button" class="itab is-active" role="tab" aria-selected="true" data-fs-ep="pack_box">
+                      Pack &amp; Fold Box <span class="fs-tab-sub">ACONE</span>
+                    </button>
+                    <button type="button" class="itab" role="tab" aria-selected="false" data-fs-ep="clean_table">
+                      Clean Table <span class="fs-tab-sub">LIFT2</span>
+                    </button>
+                    <button type="button" class="itab" role="tab" aria-selected="false" data-fs-ep="fold_shirt">
+                      Fold Shirt <span class="fs-tab-sub">A1 &middot; Sim</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="fs-tab-group">
+                  <div class="fs-group-head">
+                    <span class="fs-group-lbl fs-group-lbl--ood">Zero-Shot OOD</span>
+                    <span class="ge-kbd-hint" aria-hidden="true">&larr;/&rarr; &middot; Space</span>
+                  </div>
+                  <div class="inline-tabs fs-tabs">
+                    <button type="button" class="itab" role="tab" aria-selected="false" data-fs-ep="steam_baozi">
+                      Steam Baozi <span class="fs-tab-sub">Galbot</span>
+                    </button>
+                    <button type="button" class="itab" role="tab" aria-selected="false" data-fs-ep="stack_bowls">
+                      Stack Bowls <span class="fs-tab-sub">Piper</span>
+                    </button>
+                    <button type="button" class="itab" role="tab" aria-selected="false" data-fs-ep="make_toast">
+                      Make Toast <span class="fs-tab-sub">Sim</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="instrument__body fs-body">
+              <!-- Prompt & Episode Badges -->
+              <div class="fs-meta">
+                <div class="fs-prompt-wrap">
+                  <span class="fs-prompt-tag">Instruction &ell;</span>
+                  <span class="fs-prompt-text" id="fs-prompt">&ldquo;Pack the item into the cardboard box and fold it closed.&rdquo;</span>
+                </div>
+                <div class="fs-badges">
+                  <span class="fs-badge fs-badge--id" id="fs-domain-badge">In-Domain &middot; Real</span>
+                  <span class="fs-badge fs-badge--plat" id="fs-platform-badge">ARX-ACONE &middot; Joint</span>
+                  <span class="fs-badge fs-badge--ckpt">Single Pretrained Model</span>
+                </div>
+              </div>
+
+              <!-- 3-Panel Visual Comparison Stage (Current o_t -> Predicted t+H | Actual t+H) -->
+              <div class="fs-stage" id="fs-stage">
+                <div class="fs-frame-card fs-frame-card--curr">
+                  <div class="fs-frame-card__head">
+                    <span class="fs-frame-card__title">Current Obs. <em>o</em><sub>t</sub></span>
+                    <span class="fs-frame-card__meta" id="fs-curr-meta">t = 2.7 s &middot; Hist: 5 f</span>
+                  </div>
+                  <div class="fs-frame-card__media" data-fs-zoom="curr" title="Click to enlarge">
+                    <img id="fs-img-curr" src="assets/img/foresight/pack_box/s00_curr.jpg" alt="Current robot observation at step t" />
+                  </div>
+                </div>
+
+                <div class="fs-arrow-col" aria-hidden="true">
+                  <span class="fs-arrow-pill" id="fs-horizon-pill">+1.67 s</span>
+                  <span class="fs-arrow-glyph">&rarr;</span>
+                </div>
+
+                <div class="fs-frame-card fs-frame-card--pred">
+                  <div class="fs-frame-card__head">
+                    <span class="fs-frame-card__title">Predicted Future <em>t + H</em></span>
+                    <span class="fs-frame-card__tag">IBQ Foresight</span>
+                  </div>
+                  <div class="fs-frame-card__media" data-fs-zoom="pred" title="Click to enlarge">
+                    <img id="fs-img-pred" src="assets/img/foresight/pack_box/s00_pred.jpg" alt="Predicted future frame at t + H decoded by SageVLA-A2" />
+                  </div>
+                </div>
+
+                <div class="fs-frame-card fs-frame-card--gt" id="fs-gt-card">
+                  <div class="fs-frame-card__head">
+                    <span class="fs-frame-card__title">Ground Truth <em>t + H</em></span>
+                    <span class="fs-frame-card__meta" id="fs-gt-meta">t = 4.3 s</span>
+                  </div>
+                  <div class="fs-frame-card__media" data-fs-zoom="gt" title="Click to enlarge">
+                    <img id="fs-img-gt" src="assets/img/foresight/pack_box/s00_gt.jpg" alt="Actual ground-truth future frame at t + H" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3-Column Horizontal Autoregressive Text Reasoning Readout -->
+              <div class="fs-reasoning-wrap">
+                <div class="fs-reasoning-head">
+                  <span class="fs-reasoning-head__title">
+                    Autoregressive Text Reasoning <em>R</em><sub>t</sub> = [<em>M</em><sub>t</sub>; <em>C</em><sub>t</sub>; <em>S</em><sub>t</sub>]
+                  </span>
+                  <span class="fs-step-pill" id="fs-step-readout">Step 1 / 28 &middot; Frame 52</span>
+                </div>
+                <div class="fs-reasoning" id="fs-reasoning">
+                  <div class="seg-field seg-field--mem" id="fs-card-mem">
+                    <div class="seg-field__head">
+                      <span class="seg-field__tag">Memory <em>M</em><sub>t</sub></span>
+                      <span class="ge-mem-note">Completed step</span>
+                    </div>
+                    <p class="seg-field__val fs-field-val" id="fs-txt-mem">&mdash;</p>
+                  </div>
+                  <div class="seg-field seg-field--scn" id="fs-card-scn">
+                    <div class="seg-field__head">
+                      <span class="seg-field__tag">Scene <em>C</em><sub>t</sub></span>
+                      <span class="ge-mem-note">Current state</span>
+                    </div>
+                    <p class="seg-field__val fs-field-val" id="fs-txt-scn">&mdash;</p>
+                  </div>
+                  <div class="seg-field seg-field--sub" id="fs-card-sub">
+                    <div class="seg-field__head">
+                      <span class="seg-field__tag">Subtask <em>S</em><sub>t</sub></span>
+                      <span class="ge-mem-note">Immediate goal</span>
+                    </div>
+                    <p class="seg-field__val fs-field-val" id="fs-txt-sub">&mdash;</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive Timeline Scrubber + Stage Milestones + Playback Controls -->
+              <div class="fs-controls">
+                <div class="fs-controls__row">
+                  <div class="fs-transport">
+                    <button type="button" class="fs-btn" id="fs-prev" aria-label="Previous step" title="Previous step (&larr;)">&lsaquo;</button>
+                    <button type="button" class="fs-btn fs-btn--play" id="fs-play" aria-label="Auto-play steps" title="Auto-play steps (Space)">&#9654; Play</button>
+                    <button type="button" class="fs-btn" id="fs-next" aria-label="Next step" title="Next step (&rarr;)">&rsaquo;</button>
+                  </div>
+
+                  <div class="fs-slider-wrap">
+                    <div class="fs-track-rail">
+                      <div class="fs-track-fill" id="fs-track-fill"></div>
+                      <input
+                        type="range"
+                        class="fs-range"
+                        id="fs-slider"
+                        min="0"
+                        max="27"
+                        step="1"
+                        value="0"
+                        aria-label="Scrub episode timeline steps"
+                      />
+                    </div>
+                    <div class="fs-milestones" id="fs-milestones" aria-label="Subtask transition milestones"></div>
+                    <div class="fs-time-row">
+                      <span id="fs-t-start">0.0 s</span>
+                      <span class="fs-time-hint">Drag slider or click stage dots to jump</span>
+                      <span id="fs-t-end">69.4 s</span>
+                    </div>
+                  </div>
+
+                  <div class="fs-util-btns">
+                    <div class="fs-speed-group" role="group" aria-label="Auto-play step speed">
+                      <button type="button" class="fs-speed is-active" data-fs-speed="1">1&times;</button>
+                      <button type="button" class="fs-speed" data-fs-speed="2">2&times;</button>
+                    </div>
+                    <button type="button" class="fs-btn fs-btn--gt is-on" id="fs-gt-toggle" aria-pressed="true" title="Show or hide Ground Truth future frame">
+                      GT
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+
           <figcaption class="m-caption">
-            <strong>Figure 4 &middot; In-Domain and Zero-Shot Future-Image Generation.</strong>
-            Without task-specific fine-tuning, a single pretrained SageVLA-A2
-            model anticipates future observations at <em>t + H</em> across
-            in-domain robot and simulation settings (left) and zero-shot across
-            unseen tasks, embodiments (AlphaBot 2), and environments (right).
+            <strong>Figure 4 &middot; Interactive Autoregressive Reasoning and Future-Image Foresight.</strong>
+            All six rollouts are produced zero-shot (without task-specific
+            fine-tuning) by a single pretrained SageVLA-A2 checkpoint across
+            in-domain setups (ARX-ACONE, ARX-LIFT2, InternData-A1) and unseen
+            out-of-domain real and simulated robots (Galbot G1, RoboDojo). Each
+            step aligns the current observation <em>o</em><sub>t</sub> with the
+            IBQ-decoded future prediction (<em>t + H</em>), the ground-truth
+            future frame, and the generated reasoning trace
+            (<em>M</em><sub>t</sub>, <em>C</em><sub>t</sub>, <em>S</em><sub>t</sub>).
           </figcaption>
         </figure>
 
@@ -2387,6 +2561,7 @@
   </div>
 
   <script src="assets/js/grounded_episodes.js?v=4"></script>
-  <script src="assets/js/main.js?v=22"></script>
+  <script src="assets/js/foresight_episodes.js?v=5"></script>
+  <script src="assets/js/main.js?v=23"></script>
 </body>
 </html>

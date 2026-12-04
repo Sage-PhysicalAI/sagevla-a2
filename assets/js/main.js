@@ -87,6 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initRailScrollSpy();
   initHeroShowcase();
   initArchitectureBlueprint();
+  initForesightExplorer();
   initDynamicsInstrument();
   initAttentionMaskBoard();
   initSegmentScrubber();
@@ -2865,4 +2866,313 @@ function initAttentionMaskBoard() {
       }
     });
   });
+}
+
+function initForesightExplorer() {
+  const root = document.getElementById("foresight-explorer");
+  const episodes = window.FORESIGHT_EPISODES;
+  if (!root || !Array.isArray(episodes) || !episodes.length) return;
+
+  const epMap = new Map(episodes.map((ep) => [ep.id, ep]));
+  const tabBtns = Array.from(root.querySelectorAll("[data-fs-ep]"));
+
+  const promptEl = document.getElementById("fs-prompt");
+  const domainBadge = document.getElementById("fs-domain-badge");
+  const platformBadge = document.getElementById("fs-platform-badge");
+  const stageEl = document.getElementById("fs-stage");
+  const horizonPill = document.getElementById("fs-horizon-pill");
+
+  const imgCurr = document.getElementById("fs-img-curr");
+  const imgPred = document.getElementById("fs-img-pred");
+  const imgGt = document.getElementById("fs-img-gt");
+  const currMeta = document.getElementById("fs-curr-meta");
+  const gtMeta = document.getElementById("fs-gt-meta");
+
+  const stepReadout = document.getElementById("fs-step-readout");
+  const cardMem = document.getElementById("fs-card-mem");
+  const cardSub = document.getElementById("fs-card-sub");
+  const txtMem = document.getElementById("fs-txt-mem");
+  const txtScn = document.getElementById("fs-txt-scn");
+  const txtSub = document.getElementById("fs-txt-sub");
+
+  const slider = document.getElementById("fs-slider");
+  const trackFill = document.getElementById("fs-track-fill");
+  const msWrap = document.getElementById("fs-milestones");
+  const tStart = document.getElementById("fs-t-start");
+  const tEnd = document.getElementById("fs-t-end");
+
+  const prevBtn = document.getElementById("fs-prev");
+  const playBtn = document.getElementById("fs-play");
+  const nextBtn = document.getElementById("fs-next");
+  const speedBtns = Array.from(root.querySelectorAll("[data-fs-speed]"));
+  const gtToggle = document.getElementById("fs-gt-toggle");
+  const zoomTriggers = Array.from(root.querySelectorAll("[data-fs-zoom]"));
+
+  const preloadedEps = new Set();
+  let curEp = episodes[0];
+  let curIdx = 0;
+  let playing = false;
+  let speed = 1;
+  let timerId = null;
+
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  const imgPath = (ep, idx, kind) => `${ep.imgBase}/s${pad2(idx)}_${kind}.jpg`;
+
+  const preloadEpisode = (ep) => {
+    if (preloadedEps.has(ep.id)) return;
+    preloadedEps.add(ep.id);
+    ep.steps.forEach((st) => {
+      ["curr", "pred", "gt"].forEach((k) => {
+        const im = new Image();
+        im.src = imgPath(ep, st.i, k);
+      });
+    });
+  };
+
+  const pulseCard = (el) => {
+    if (!el) return;
+    el.classList.remove("is-pulse");
+    void el.offsetWidth;
+    el.classList.add("is-pulse");
+  };
+
+  const stopPlay = () => {
+    playing = false;
+    if (timerId) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+    if (playBtn) {
+      playBtn.classList.remove("is-playing");
+      playBtn.innerHTML = "&#9654; Play";
+      playBtn.setAttribute("aria-label", "Auto-play steps");
+    }
+  };
+
+  const startPlay = () => {
+    stopPlay();
+    playing = true;
+    if (curIdx >= curEp.steps.length - 1) {
+      renderStep(0, false);
+    }
+    if (playBtn) {
+      playBtn.classList.add("is-playing");
+      playBtn.innerHTML = "&#10074;&#10074; Pause";
+      playBtn.setAttribute("aria-label", "Pause auto-play");
+    }
+    const intervalMs = speed === 2 ? 420 : 820;
+    timerId = window.setInterval(() => {
+      if (curIdx < curEp.steps.length - 1) {
+        renderStep(curIdx + 1, true);
+      } else {
+        stopPlay();
+      }
+    }, intervalMs);
+  };
+
+  const renderMilestones = (ep) => {
+    if (!msWrap) return;
+    msWrap.innerHTML = "";
+    const maxI = Math.max(1, ep.steps.length - 1);
+    (ep.milestones || []).forEach((ms) => {
+      const pct = (ms.idx / maxI) * 100;
+      const st = ep.steps[ms.idx];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fs-ms-dot";
+      btn.style.left = `${pct}%`;
+      btn.dataset.msIdx = String(ms.idx);
+      const tStr = st ? `${st.t.toFixed(1)}s` : "";
+      btn.setAttribute("data-tip", `Step ${ms.idx + 1} (${tStr}) · ${ms.label}`);
+      btn.setAttribute("aria-label", `Jump to step ${ms.idx + 1}: ${ms.label}`);
+      btn.addEventListener("click", () => {
+        stopPlay();
+        renderStep(ms.idx, true);
+      });
+      msWrap.appendChild(btn);
+    });
+  };
+
+  const renderStep = (idx, animatePulse) => {
+    const maxI = curEp.steps.length - 1;
+    const clamped = Math.max(0, Math.min(maxI, idx));
+    const prevStep = curEp.steps[curIdx];
+    curIdx = clamped;
+    const st = curEp.steps[curIdx];
+    if (!st) return;
+
+    if (imgCurr) imgCurr.src = imgPath(curEp, st.i, "curr");
+    if (imgPred) imgPred.src = imgPath(curEp, st.i, "pred");
+    if (imgGt) imgGt.src = imgPath(curEp, st.i, "gt");
+
+    if (currMeta) currMeta.textContent = `t = ${st.t.toFixed(1)} s · Hist: ${st.h} f`;
+    if (gtMeta) gtMeta.textContent = `t = ${st.tf.toFixed(1)} s`;
+    if (stepReadout) {
+      stepReadout.textContent = `Step ${curIdx + 1} / ${curEp.steps.length} · Frame ${st.f}`;
+    }
+
+    const memChanged = animatePulse && prevStep && prevStep.m.toLowerCase() !== st.m.toLowerCase();
+    const subChanged = animatePulse && prevStep && prevStep.s.toLowerCase() !== st.s.toLowerCase();
+
+    if (txtMem) txtMem.textContent = st.m || "—";
+    if (txtScn) txtScn.textContent = st.c || "—";
+    if (txtSub) txtSub.textContent = st.s || "—";
+    if (memChanged) pulseCard(cardMem);
+    if (subChanged) pulseCard(cardSub);
+
+    if (slider) slider.value = String(curIdx);
+    const pct = maxI > 0 ? (curIdx / maxI) * 100 : 0;
+    if (trackFill) trackFill.style.width = `${pct}%`;
+
+    if (msWrap) {
+      msWrap.querySelectorAll(".fs-ms-dot").forEach((dot) => {
+        const mi = Number(dot.dataset.msIdx);
+        dot.classList.toggle("is-current", mi === curIdx);
+        dot.classList.toggle("is-passed", mi < curIdx);
+      });
+    }
+  };
+
+  const selectEpisode = (epId) => {
+    const ep = epMap.get(epId);
+    if (!ep) return;
+    stopPlay();
+    curEp = ep;
+    curIdx = 0;
+
+    tabBtns.forEach((btn) => {
+      const on = btn.getAttribute("data-fs-ep") === ep.id;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+
+    if (promptEl) promptEl.textContent = `\u201c${ep.prompt}\u201d`;
+    if (domainBadge) {
+      domainBadge.textContent = ep.domainBadge;
+      domainBadge.className = `fs-badge ${ep.split === "ood" ? "fs-badge--ood" : "fs-badge--id"}`;
+    }
+    if (platformBadge) platformBadge.textContent = ep.platformBadge;
+    if (stageEl && ep.aspect) stageEl.style.setProperty("--fs-ar", ep.aspect);
+    if (horizonPill) horizonPill.textContent = `+${ep.horizonS.toFixed(2)} s`;
+    if (slider) {
+      slider.min = "0";
+      slider.max = String(ep.steps.length - 1);
+      slider.value = "0";
+    }
+    if (tStart) tStart.textContent = `${ep.steps[0].t.toFixed(1)} s`;
+    if (tEnd) tEnd.textContent = `${ep.duration.toFixed(1)} s`;
+
+    renderMilestones(ep);
+    renderStep(0, false);
+    preloadEpisode(ep);
+  };
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectEpisode(btn.getAttribute("data-fs-ep"));
+    });
+  });
+
+  if (slider) {
+    slider.addEventListener("input", () => {
+      stopPlay();
+      renderStep(Number(slider.value), true);
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      stopPlay();
+      renderStep(curIdx - 1, true);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      stopPlay();
+      renderStep(curIdx + 1, true);
+    });
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener("click", () => {
+      if (playing) stopPlay();
+      else startPlay();
+    });
+  }
+
+  speedBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      speed = Number(btn.getAttribute("data-fs-speed") || "1");
+      speedBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      if (playing) startPlay();
+    });
+  });
+
+  if (gtToggle && stageEl) {
+    gtToggle.addEventListener("click", () => {
+      const hidden = stageEl.classList.toggle("is-gt-hidden");
+      gtToggle.classList.toggle("is-on", !hidden);
+      gtToggle.setAttribute("aria-pressed", String(!hidden));
+    });
+  }
+
+  // Click-to-zoom using the existing monograph zoom overlay
+  zoomTriggers.forEach((box) => {
+    box.addEventListener("click", () => {
+      const overlay = document.getElementById("zoom-overlay");
+      const target = document.getElementById("zoom-target");
+      const capEl = document.getElementById("zoom-caption");
+      const vidCard = document.getElementById("zoom-video-card");
+      const kind = box.getAttribute("data-fs-zoom");
+      const st = curEp.steps[curIdx];
+      if (!overlay || !target || !kind || !st) return;
+      if (vidCard) vidCard.hidden = true;
+      overlay.classList.remove("is-video-mode");
+      target.src = imgPath(curEp, st.i, kind);
+      const labelMap = {
+        curr: `Current Obs. o_t (t = ${st.t.toFixed(1)} s)`,
+        pred: `Predicted Future t + H (+${curEp.horizonS.toFixed(2)} s · IBQ)`,
+        gt: `Ground Truth t + H (t = ${st.tf.toFixed(1)} s)`,
+      };
+      if (capEl) {
+        capEl.textContent = `${curEp.title} (${curEp.domainBadge}) · Step ${curIdx + 1}/${curEp.steps.length} — ${labelMap[kind]} | Subtask: ${st.s}`;
+      }
+      overlay.classList.add("is-open");
+    });
+  });
+
+  // Keyboard support when explorer is focused
+  root.addEventListener("keydown", (e) => {
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stopPlay();
+      renderStep(curIdx - 1, true);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stopPlay();
+      renderStep(curIdx + 1, true);
+    } else if (e.key === " ") {
+      e.preventDefault();
+      if (playing) stopPlay();
+      else startPlay();
+    }
+  });
+
+  // Pause auto-play if scrolled out of view
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((ent) => {
+          if (!ent.isIntersecting && playing) stopPlay();
+        });
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(root);
+  }
+
+  selectEpisode(episodes[0].id);
 }
